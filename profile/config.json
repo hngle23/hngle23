@@ -1,0 +1,123 @@
+{
+  "username": "hngle23",
+  "headerName": "HNGLE",
+  "role": "Developer, Researcher & Security Enthusiast",
+  "location": "Vietnam",
+  "photo": "profile/avatar.jpg",
+  "about": [
+    {
+      "message": "feat: building AI-powered tools, security solutions & web apps",
+      "date": "today"
+    },
+    {
+      "message": "chore: researching reverse engineering, API hooking & protocols",
+      "date": "this week"
+    },
+    {
+      "message": "release: shipped multi-model AI chatbot & helmet detection AI",
+      "date": "last month"
+    },
+    {
+      "message": "init: breaking technical barriers across Windows, Linux, mobile & web",
+      "date": "2024"
+    }
+  ],
+  "stack": [
+    { "name": "Python", "icon": "python" },
+    { "name": "JavaScript", "icon": "javascript" },
+    { "name": "TypeScript", "icon": "typescript" },
+    { "name": "C++", "icon": "cplusplus" },
+    { "name": "React", "icon": "react" },
+    { "name": "Next.js", "icon": "nextdotjs" },
+    { "name": "Node.js", "icon": "nodedotjs" },
+    { "name": "Tailwind", "icon": "tailwindcss" },
+    { "name": "PostgreSQL", "icon": "postgresql" },
+    { "name": "MongoDB", "icon": "mongodb" },
+    { "name": "TensorFlow", "icon": "tensorflow" },
+    { "name": "OpenCV", "icon": "opencv" },
+    { "name": "Wireshark", "icon": "wireshark" },
+    { "name": "Burp Suite", "icon": "burpsuite" },
+    { "name": "Docker", "icon": "docker" },
+    { "name": "Linux", "icon": "linux" }
+  ],
+  "projects": [
+    {
+      "name": "chatbots-web",
+      "url": "https://github.com/hngle23/chatbots-web",
+      "description": "Multi-model AI chatbot platform with support for 500+ AI models.",
+      "language": "PHP",
+      "tags": ["ai", "chatbot", "web"]
+    },
+    {
+      "name": "helmet-detection",
+      "url": "https://github.com/hngle23/helmet-detection",
+      "description": "Real-time helmet detection computer vision system for safety monitoring.",
+      "language": "Python",
+      "tags": ["yolo", "opencv", "ai"]
+    },
+    {
+      "name": "profile-web",
+      "url": "https://github.com/hngle23/profile-web",
+      "description": "Modern responsive personal portfolio and showcase website.",
+      "language": "JavaScript",
+      "tags": ["html5", "css3", "portfolio"]
+    },
+    {
+      "name": "photo_booth",
+      "url": "https://github.com/hngle23/photo_booth",
+      "description": "Interactive photobooth web app currently in active development.",
+      "language": "JavaScript",
+      "tags": ["camera", "web", "wip"]
+    }
+  ],
+  "links": [
+    {
+      "label": "Website",
+      "handle": "hngle.carrd.co",
+      "url": "https://hngle.carrd.co/",
+      "icon": "website"
+    },
+    {
+      "label": "GitHub",
+      "handle": "@hngle23",
+      "url": "https://github.com/hngle23",
+      "icon": "github"
+    },
+    {
+      "label": "LinkedIn",
+      "handle": "in/hngle23",
+      "url": "https://www.linkedin.com/in/hngle23",
+      "icon": "linkedin"
+    },
+    {
+      "label": "Email",
+      "handle": "lehuyhoang840@gmail.com",
+      "url": "mailto:lehuyhoang840@gmail.com",
+      "icon": "email"
+    }
+  ],
+  "colors": {
+    "light": {
+      "card": "#F5FAFE",
+      "surface": "#EAF3FA",
+      "badgeBg": "#DFEEFA",
+      "border": "#CBE0F0",
+      "text": "#0B1B2E",
+      "secondary": "#4E6D8A",
+      "squares": ["#E3EFF8", "#B5DDF7", "#5AB7F2", "#1278DC", "#073B8C"],
+      "portraitShades": ["#EDF6FD", "#C2E3F8", "#86C9F5", "#3EA4EB", "#1278DC", "#094A9E", "#041F52"],
+      "languagePalette": ["#073B8C", "#1278DC", "#4AB1F2", "#9BD3F7", "#6B8AA6"]
+    },
+    "dark": {
+      "card": "#08111B",
+      "surface": "#0E1B2A",
+      "badgeBg": "#13273D",
+      "border": "#1B334B",
+      "text": "#F2F8FD",
+      "secondary": "#8AA8C4",
+      "squares": ["#122234", "#0C3C6E", "#1068BD", "#2BA8F7", "#AEE6FF"],
+      "portraitShades": ["#F0F9FF", "#B6E7FF", "#68CCFF", "#229BF0", "#0F62B3", "#09396E", "#051C3A"],
+      "languagePalette": ["#AEE6FF", "#2BA8F7", "#1068BD", "#0D4580", "#6A8CAE"]
+    }
+  }
+}
