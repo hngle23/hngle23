@@ -2129,13 +2129,14 @@ async function renderAnimeQuestsCard(config, theme) {
 }
 
 // ============================================================================
-// ANIME CARD C: THE STARRY NIGHT PIXEL GALLERY — True Van Gogh <-> Kaiser Blue Sweep
+// ANIME CARD C: THE STARRY NIGHT PANORAMIC BANNER (1280 x 364)
+// Full-width horizontal pixel panorama + floating Lo-Fi HUD — True Van Gogh <-> Kaiser Blue Sweep
 // ============================================================================
-async function processStarryNightMosaic(imagePath, cols = 100, rows = 78) {
+async function processStarryNightMosaic(imagePath, cols = 156, rows = 40) {
   const { data } = await sharp(imagePath)
-    .modulate({ saturation: 1.2 })
+    .modulate({ saturation: 1.22 })
     .sharpen({ sigma: 0.9 })
-    .resize(cols, rows, { fit: 'cover', kernel: 'lanczos3' })
+    .resize(cols, rows, { fit: 'cover', position: 'centre', kernel: 'lanczos3' })
     .removeAlpha()
     .raw()
     .toBuffer({ resolveWithObject: true });
@@ -2147,7 +2148,7 @@ async function processStarryNightMosaic(imagePath, cols = 100, rows = 78) {
       const red = data[i];
       const green = data[i + 1];
       const blue = data[i + 2];
-      const isStar = r < Math.floor(rows * 0.68) && red > 185 && green > 165 && blue < 155;
+      const isStar = r < Math.floor(rows * 0.68) && red > 180 && green > 160 && blue < 155;
       return {
         hex: `#${toHex4(red)}${toHex4(green)}${toHex4(blue)}`,
         isStar
@@ -2159,14 +2160,20 @@ async function processStarryNightMosaic(imagePath, cols = 100, rows = 78) {
 
 async function renderAnimeSceneCard(config, starryMosaic, theme) {
   const W = 1280;
-  const H = 560;
+  const H = 364;
   const duration = 14;
   const scene = config.anime?.scene || {};
 
   const { grid, cols, rows } = starryMosaic;
-  const step = 6.32;
-  const originX = 42;
-  const originY = 34;
+  const step = 7.72;
+  const artW = cols * step;
+  const artH = rows * step;
+  const frameX = 30;
+  const frameY = 24;
+  const frameW = 1220;
+  const frameH = 316;
+  const originX = Number((frameX + (frameW - artW) / 2).toFixed(2));
+  const originY = Number((frameY + (frameH - artH) / 2).toFixed(2));
 
   const waveCount = 16;
   const waves = Array.from({ length: waveCount }, () => []);
@@ -2195,41 +2202,43 @@ async function renderAnimeSceneCard(config, starryMosaic, theme) {
 
   const delayRules = [];
   for (let i = 0; i < waveCount; i++) {
-    delayRules.push(`.snw${i}{animation-delay:${(i * 0.08).toFixed(3)}s;}`);
+    delayRules.push(`.snw${i}{animation-delay:${(i * 0.075).toFixed(3)}s;}`);
   }
   for (let i = 0; i < 4; i++) {
-    delayRules.push(`.sns${i}{animation-delay:${(0.8 + i * 0.45).toFixed(2)}s;}`);
+    delayRules.push(`.sns${i}{animation-delay:${(0.75 + i * 0.45).toFixed(2)}s;}`);
   }
 
-  const rx = 708;
-  const rw = 538;
+  // Floating translucent Lo-Fi HUD docked in the calm upper-right starry sky
+  const hudX = 804;
+  const hudY = 46;
+  const hudW = 424;
+  const hudH = 148;
+  const hudBgOpacity = theme.mode === 'dark' ? '0.88' : '0.92';
 
-  const vgPalette = ['#0d1b3e', '#1c3f87', '#2d68b8', '#65a3d8', '#d6e6f2', '#f2d15b', '#e8a838'];
-  const eqNat = ['#1c3f87', '#2d68b8', '#e8a838', '#f2d15b'];
-  const swatchesSvg = vgPalette
-    .map(
-      (col, i) =>
-        `<rect x="${rx + 28 + i * 26}" y="138" width="18" height="18" rx="4" fill="${col}" stroke="${theme.border}" stroke-width="0.8"/>`
-    )
-    .join('');
+  const eqNat =
+    theme.mode === 'light'
+      ? ['#1c3f87', '#2d68b8', '#d97706', '#eab308']
+      : ['#1c3f87', '#2d68b8', '#e8a838', '#f2d15b'];
+  const goldNat = theme.mode === 'light' ? '#d97706' : '#f2d15b';
+  const borderNat = theme.mode === 'light' ? '#ca8a04' : '#e8a838';
 
   const eqHeights = [2, 4, 3, 5, 4, 2, 5, 4, 3, 5, 4, 2, 3, 5, 3, 2];
   const eqRects = [];
-  const eqOriginX = rx + 46;
-  const eqBaseY = 456;
+  const eqOriginX = hudX + 20;
+  const eqBaseY = hudY + 98;
 
   eqHeights.forEach((h, colIdx) => {
-    const ex = eqOriginX + colIdx * 28;
+    const ex = eqOriginX + colIdx * 24;
     for (let lv = 0; lv < 5; lv++) {
-      const ey = eqBaseY - (lv + 1) * 12;
+      const ey = eqBaseY - (lv + 1) * 10;
       if (lv < h) {
         const shadeIdx = Math.min(4, 1 + Math.floor((lv / 4) * 3.5));
         eqRects.push(
-          `<rect x="${ex}" y="${ey}" width="20" height="9" rx="2.2" fill="${eqNat[shadeIdx - 1]}" class="eqb eql${shadeIdx} eq${colIdx % 8}"/>`
+          `<rect x="${ex}" y="${ey}" width="17" height="7" rx="1.8" fill="${eqNat[shadeIdx - 1]}" class="eqb eql${shadeIdx} eq${colIdx % 8}"/>`
         );
       } else {
         eqRects.push(
-          `<rect x="${ex}" y="${ey}" width="20" height="9" rx="2.2" fill="${theme.squares[0]}" opacity="0.45"/>`
+          `<rect x="${ex}" y="${ey}" width="17" height="7" rx="1.8" fill="${theme.squares[0]}" opacity="0.45"/>`
         );
       }
     }
@@ -2241,46 +2250,33 @@ async function renderAnimeSceneCard(config, starryMosaic, theme) {
   const eqSwapCss = [1, 2, 3, 4]
     .map(
       (lv) =>
-        `.eql${lv}{animation:eqL${lv} ${duration}s ease-in-out infinite;}@keyframes eqL${lv}{0%,46%{fill:${eqNat[lv - 1]};transform:scaleY(1);}23%{transform:scaleY(0.6);}55%,88%{fill:${theme.squares[lv]};transform:scaleY(1);}72%{transform:scaleY(0.6);}95%,100%{fill:${eqNat[lv - 1]};transform:scaleY(1);}}`
+        `.eql${lv}{animation:eqL${lv} ${duration}s ease-in-out infinite;}@keyframes eqL${lv}{0%,46%{fill:${eqNat[lv - 1]};transform:scaleY(1);}23%{transform:scaleY(0.55);}55%,88%{fill:${theme.squares[lv]};transform:scaleY(1);}72%{transform:scaleY(0.55);}95%,100%{fill:${eqNat[lv - 1]};transform:scaleY(1);}}`
     )
     .join('\n');
 
-  const progSquares = Array.from({ length: 28 }, (_, i) => {
-    const px = rx + 46 + i * 16;
-    const filled = i < 19;
-    return `<rect x="${px}" y="494" width="11" height="5" rx="1.5" fill="${filled ? (i > 15 ? '#f2d15b' : '#e8a838') : theme.squares[0]}"${filled ? ' class="sngold"' : ''}/>`;
-  }).join('');
-
-  const quoteLines = wrapLines(scene.quote || '"I dream my painting, and I paint my dream."', 38, 2);
-  const quoteSvg = quoteLines
-    .map(
-      (line, i) =>
-        `<text x="${rx + 46}" y="${234 + i * 24}" class="mono bold" font-size="14.5" fill="${theme.text}">${esc(line)}</text>`
-    )
-    .join('');
-
   const snFilterId = `sn-kaiser-${theme.mode}`;
   const snSweepId = `sn-sweep-${theme.mode}`;
+  const snFrameClipId = `sn-frame-${theme.mode}`;
 
   const css = `
     .snw { animation: snWave ${duration}s cubic-bezier(.22,1,.36,1) infinite both; }
     .snstar { animation: snTwinkle ${duration}s ease-in-out infinite both; }
-    .sn-sweep-rect { transform: translateX(-660px); animation: snBlueSweep ${duration}s ease-in-out infinite; }
+    .sn-sweep-rect { transform: translateX(-1240px); animation: snBlueSweep ${duration}s ease-in-out infinite; }
     @keyframes snBlueSweep {
-      0%, 45% { transform: translateX(-660px); }
+      0%, 45% { transform: translateX(-1240px); }
       56%, 86% { transform: translateX(0px); }
-      94%, 100% { transform: translateX(660px); }
+      94%, 100% { transform: translateX(1240px); }
     }
     .eqb { transform-box: fill-box; transform-origin: bottom center; }
     ${eqSwapCss}
     .sngold { animation: snGoldSwap ${duration}s ease infinite; }
-    @keyframes snGoldSwap { 0%, 46% { fill: #f2d15b; } 55%, 88% { fill: ${theme.accentPeak}; } 95%, 100% { fill: #f2d15b; } }
+    @keyframes snGoldSwap { 0%, 46% { fill: ${goldNat}; } 55%, 88% { fill: ${theme.accentPeak}; } 95%, 100% { fill: ${goldNat}; } }
     .snbdr { animation: snBdrSwap ${duration}s ease infinite; }
-    @keyframes snBdrSwap { 0%, 46% { stroke: #e8a838; } 55%, 88% { stroke: ${theme.accent}; } 95%, 100% { stroke: #e8a838; } }
+    @keyframes snBdrSwap { 0%, 46% { stroke: ${borderNat}; } 55%, 88% { stroke: ${theme.accent}; } 95%, 100% { stroke: ${borderNat}; } }
     .snhud { animation: hudIn ${duration}s ease-out infinite both; animation-delay: 0.35s; }
     ${delayRules.join('')}
     @keyframes snWave {
-      0%, 1% { opacity: 0; transform: translateY(1.3px); }
+      0%, 1% { opacity: 0; transform: translateY(1.2px); }
       8%, 85% { opacity: 1; transform: translateY(0); }
       92%, 100% { opacity: 0; transform: translateY(0.6px); }
     }
@@ -2303,37 +2299,29 @@ async function renderAnimeSceneCard(config, starryMosaic, theme) {
     `<rect id="sp" width="0.88" height="0.88" rx="0.18"/>`,
     `<g id="sn-art" transform="translate(${originX},${originY}) scale(${step})">${waveGroups}${starGroups}</g>`,
     buildKaiserBlueFilterDef(snFilterId, theme),
-    `<clipPath id="${snSweepId}"><rect x="32" y="24" width="652" height="512" class="sn-sweep-rect"/></clipPath>`,
+    `<clipPath id="${snFrameClipId}"><rect x="${frameX + 2}" y="${frameY + 2}" width="${frameW - 4}" height="${frameH - 4}" rx="10"/></clipPath>`,
+    `<clipPath id="${snSweepId}"><rect x="${frameX}" y="${frameY}" width="${frameW}" height="${frameH}" class="sn-sweep-rect"/></clipPath>`,
     `</defs>`,
     cardFrame(W, H, theme),
-    `<rect x="32" y="24" width="652" height="512" rx="12" fill="${theme.surface}" stroke="${theme.border}" stroke-width="1"/>`,
+    `<rect x="${frameX}" y="${frameY}" width="${frameW}" height="${frameH}" rx="12" fill="${theme.surface}" stroke="${theme.border}" stroke-width="1"/>`,
+    `<g clip-path="url(#${snFrameClipId})">`,
     `<use href="#sn-art"/>`,
     `<g clip-path="url(#${snSweepId})"><use href="#sn-art" filter="url(#${snFilterId})"/></g>`,
+    `</g>`,
     `<g class="snhud">`,
-    `<rect x="${rx}" y="24" width="${rw}" height="512" rx="12" fill="${theme.surface}" stroke="${theme.border}" stroke-width="1"/>`,
-    `<rect x="${rx + 28}" y="52" width="10" height="10" rx="2" fill="#f2d15b" class="sngold"/>`,
-    `<text x="${rx + 46}" y="61.5" class="mono bold" font-size="12" fill="${theme.secondary}">PIXEL ART GALLERY // ${cols}x${rows}</text>`,
-    `<text x="${rx + 28}" y="98" class="mono bold" font-size="24" fill="${theme.text}">${esc(scene.title || 'THE STARRY NIGHT')}</text>`,
-    `<text x="${rx + 28}" y="122" class="mono" font-size="13" fill="${theme.secondary}">${esc(scene.artist || 'Vincent van Gogh · 1889')}</text>`,
-    swatchesSvg,
-    `<text x="${rx + rw - 28}" y="151" text-anchor="end" class="mono" font-size="10.5" fill="${theme.secondary}">OIL ON CANVAS</text>`,
-    `<rect x="${rx + 28}" y="186" width="${rw - 56}" height="122" rx="10" fill="${theme.card}" stroke="${theme.border}" stroke-width="1"/>`,
-    `<rect x="${rx + 28}" y="204" width="4" height="86" rx="2" fill="#f2d15b" class="sngold"/>`,
-    quoteSvg,
-    `<text x="${rx + 46}" y="290" class="mono" font-size="11.5" fill="${theme.secondary}">-- Vincent van Gogh, Saint-Remy-de-Provence</text>`,
-    `<rect x="${rx + 28}" y="330" width="${rw - 56}" height="184" rx="10" fill="${theme.card}" stroke="#e8a838" stroke-width="1.2" class="snbdr"/>`,
-    `<rect x="${rx + 46}" y="350" width="8" height="8" rx="1.8" fill="#f2d15b" class="sngold"/>`,
-    `<text x="${rx + 62}" y="358" class="mono bold sngold" font-size="11.5" fill="#f2d15b">${esc(scene.label || 'LATE NIGHT CODING // 02:34 AM')}</text>`,
+    `<rect x="${hudX}" y="${hudY}" width="${hudW}" height="${hudH}" rx="10" fill="${theme.card}" fill-opacity="${hudBgOpacity}" stroke="${borderNat}" stroke-width="1.3" class="snbdr"/>`,
+    `<rect x="${hudX + 20}" y="${hudY + 19}" width="9" height="9" rx="2" fill="${goldNat}" class="sngold"/>`,
+    `<text x="${hudX + 36}" y="${hudY + 27.5}" class="mono bold" font-size="12.5" fill="${theme.text}">${esc(scene.label || 'LATE NIGHT CODING // 02:34 AM')}</text>`,
     `<g>${eqRects.join('')}</g>`,
-    `<text x="${rx + 46}" y="480" class="mono" font-size="11.5" fill="${theme.secondary}">${esc(truncateText(scene.track || 'NOW PLAYING: Lo-Fi Synth & Binary Dreams', 48))}</text>`,
-    progSquares,
+    `<line x1="${hudX + 20}" y1="${hudY + 111}" x2="${hudX + hudW - 20}" y2="${hudY + 111}" stroke="${theme.border}" stroke-width="1"/>`,
+    `<text x="${hudX + 20}" y="${hudY + 132}" class="mono" font-size="11.5" fill="${theme.secondary}">${esc(truncateText(scene.track || 'NOW PLAYING: Lo-Fi Synth & Binary Dreams', 48))}</text>`,
     `</g>`
   ].join('\n');
 
   return wrapSvg({
     width: W,
     height: H,
-    title: `${scene.title || 'The Starry Night'} - Pixel Art Gallery and Lo-Fi Coding HUD`,
+    title: `${scene.title || 'The Starry Night'} - Panoramic Pixel Banner and Lo-Fi Coding HUD`,
     css,
     body
   });
@@ -2921,7 +2909,7 @@ async function main() {
   const collageMosaic = await processCollageMosaic(collagePath, 168, 72);
 
   const starryPath = path.resolve(ROOT, config.anime?.scene?.image || 'profile/starry-night.jpg');
-  const starryMosaic = await processStarryNightMosaic(starryPath, 100, 78);
+  const starryMosaic = await processStarryNightMosaic(starryPath, 156, 40);
 
   await fs.mkdir(CARDS_DIR, { recursive: true });
 
