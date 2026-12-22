@@ -1885,126 +1885,111 @@ async function renderAnimeQuestsCard(config, theme) {
 }
 
 // ============================================================================
-// ANIME CARD C: LO-FI PIXEL SKYLINE SCENE (Full width: 1280 x 244)
+// ANIME CARD C: THE STARRY NIGHT PIXEL GALLERY + LO-FI HUD (1280 x 560)
 // ============================================================================
-async function renderAnimeSceneCard(config, theme) {
+async function processStarryNightMosaic(imagePath, cols = 100, rows = 78) {
+  const { data } = await sharp(imagePath)
+    .modulate({ saturation: 1.2 })
+    .sharpen({ sigma: 0.9 })
+    .resize(cols, rows, { fit: 'cover', kernel: 'lanczos3' })
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+
+  const toHex4 = (v) => Math.max(0, Math.min(15, Math.round(v / 17))).toString(16);
+  const grid = Array.from({ length: rows }, (_, r) =>
+    Array.from({ length: cols }, (_, c) => {
+      const i = (r * cols + c) * 3;
+      const red = data[i];
+      const green = data[i + 1];
+      const blue = data[i + 2];
+      // Identify bright golden star/moon pixels in the sky for gentle starlight twinkle
+      const isStar = r < Math.floor(rows * 0.68) && red > 185 && green > 165 && blue < 155;
+      return {
+        hex: `#${toHex4(red)}${toHex4(green)}${toHex4(blue)}`,
+        isStar
+      };
+    })
+  );
+  return { grid, cols, rows };
+}
+
+async function renderAnimeSceneCard(config, starryMosaic, theme) {
   const W = 1280;
-  const H = 244;
-  const duration = 12.5;
-  const scene = config.anime?.scene || {
-    label: 'LATE NIGHT CODING // 02:34 AM',
-    track: 'NOW PLAYING: Lo-Fi Synth & Binary Dreams'
-  };
+  const H = 560;
+  const duration = 13.5;
+  const scene = config.anime?.scene || {};
 
-  const cols = 75;
-  const rows = 11;
-  const sq = 13;
-  const gap = 3;
-  const step = sq + gap;
-  const gx = 41;
-  const gy = 36;
+  const { grid, cols, rows } = starryMosaic;
+  const step = 6.32; // 100 * 6.32 = 632, 78 * 6.32 = 493
+  const originX = 42;
+  const originY = 34;
 
-  const buildingProfile = [
-    3, 3, 5, 5, 5, 2, 2, 4, 4, 6, 6, 6, 3, 2, 5, 5, 7, 7, 7, 7, 4, 3, 2, 5, 5,
-    6, 6, 4, 4, 8, 8, 8, 5, 3, 3, 6, 6, 7, 7, 4, 2, 4, 5, 5, 3, 2, 6, 6, 7, 7,
-    5, 4, 3, 5, 5, 4, 3, 2, 4, 4, 6, 6, 5, 3, 3, 5, 5, 4, 2, 3, 5, 5, 4, 3, 3
-  ];
-
-  const stars = [
-    [2, 1], [16, 1], [23, 2], [29, 0], [36, 1], [42, 0], [49, 2],
-    [13, 3], [21, 0], [34, 2], [45, 1], [54, 0], [60, 1], [67, 0]
-  ];
-  const starMap = new Map(stars.map(([c, r], i) => [`${c},${r}`, i]));
-
-  const meteorCells = [
-    [35, 1, 2], [36, 1, 3], [37, 2, 3], [38, 2, 4], [39, 3, 4]
-  ];
-  const meteorMap = new Map(meteorCells.map(([c, r, lvl], i) => [`${c},${r}`, { lvl, idx: i }]));
-
-  const sceneRects = [];
-  const delayRules = [];
-  const seed = hashSeed(`${config.username}|skyline`);
+  // Group pixels into 16 swirling wave layers + 4 twinkling starlight layers
+  const waveCount = 16;
+  const waves = Array.from({ length: waveCount }, () => []);
+  const starLayers = Array.from({ length: 4 }, () => []);
+  const maxDiag = cols + rows - 2;
 
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
-      const x = gx + c * step;
-      const y = gy + r * step;
-      const fromBottom = rows - r;
-      const bHeight = buildingProfile[c % buildingProfile.length];
-
-      const mr = r;
-      const mc = c - 5;
-      const moonCh =
-        mr >= 0 && mr < PIXEL_MOON.length && mc >= 0 && mc < PIXEL_MOON[0].length
-          ? PIXEL_MOON[mr][mc]
-          : '.';
-
-      if (moonCh !== '.') {
-        const lvl = Number(moonCh);
-        sceneRects.push(
-          `<rect x="${x}" y="${y}" width="${sq}" height="${sq}" rx="2.6" fill="${theme.squares[lvl]}" class="sc-moon"/>`
-        );
-        continue;
-      }
-
-      const mHit = meteorMap.get(`${c},${r}`);
-      if (mHit) {
-        sceneRects.push(
-          `<rect x="${x}" y="${y}" width="${sq}" height="${sq}" rx="2.6" fill="${theme.squares[mHit.lvl]}" class="sc-meteor sm${mHit.idx}"/>`
-        );
-        continue;
-      }
-
-      if (fromBottom <= bHeight) {
-        const winHash = ((seed + r * 53 + c * 97) >>> 0) % 100;
-        const isWindow = fromBottom < bHeight && fromBottom > 1 && winHash < 24;
-        const lvl = isWindow ? (winHash < 9 ? 4 : 3) : fromBottom === bHeight ? 2 : 1;
-        const b = Math.min(18, Math.floor(c / 4));
-        const winCls = isWindow ? ` sc-win sw${winHash % 6}` : '';
-        sceneRects.push(
-          `<rect x="${x}" y="${y}" width="${sq}" height="${sq}" rx="2.6" fill="${theme.squares[lvl]}" class="sc-bldg sb${b}${winCls}"/>`
-        );
-      } else if (starMap.has(`${c},${r}`)) {
-        const sIdx = starMap.get(`${c},${r}`);
-        sceneRects.push(
-          `<rect x="${x}" y="${y}" width="${sq}" height="${sq}" rx="2.6" fill="${theme.squares[3]}" class="sc-star st${sIdx % 6}"/>`
-        );
+      const cell = grid[r][c];
+      if (cell.isStar) {
+        const sIdx = (r * 3 + c) % 4;
+        starLayers[sIdx].push(`<use href="#sp" x="${c}" y="${r}" fill="${cell.hex}"/>`);
       } else {
-        sceneRects.push(
-          `<rect x="${x}" y="${y}" width="${sq}" height="${sq}" rx="2.6" fill="${theme.squares[0]}" opacity="0.55"/>`
-        );
+        const wIdx = Math.min(waveCount - 1, Math.floor(((r + c) / maxDiag) * waveCount));
+        waves[wIdx].push(`<use href="#sp" x="${c}" y="${r}" fill="${cell.hex}"/>`);
       }
     }
   }
 
-  for (let b = 0; b <= 18; b++) {
-    delayRules.push(`.sb${b}{animation-delay:${(b * 0.055).toFixed(3)}s;}`);
+  const waveGroups = waves
+    .map((cells, i) => `<g class="snw snw${i}">${cells.join('')}</g>`)
+    .join('\n');
+  const starGroups = starLayers
+    .map((cells, i) => `<g class="snstar sns${i}">${cells.join('')}</g>`)
+    .join('\n');
+
+  const delayRules = [];
+  for (let i = 0; i < waveCount; i++) {
+    delayRules.push(`.snw${i}{animation-delay:${(i * 0.085).toFixed(3)}s;}`);
   }
-  for (let i = 0; i < 6; i++) {
-    delayRules.push(`.st${i}{animation-delay:${(0.3 + i * 0.25).toFixed(2)}s;}`);
-    delayRules.push(`.sw${i}{animation-delay:${(0.5 + i * 0.18).toFixed(2)}s;}`);
-  }
-  for (let i = 0; i < 5; i++) {
-    delayRules.push(`.sm${i}{animation-delay:${(1.4 + i * 0.1).toFixed(2)}s;}`);
+  for (let i = 0; i < 4; i++) {
+    delayRules.push(`.sns${i}{animation-delay:${(0.8 + i * 0.45).toFixed(2)}s;}`);
   }
 
+  // Right panel (x = 708..1246, w = 538, y = 24..536, h = 512)
+  const rx = 708;
+  const rw = 538;
+
+  // Iconic Starry Night palette swatches
+  const vgPalette = ['#0d1b3e', '#1c3f87', '#2d68b8', '#65a3d8', '#d6e6f2', '#f2d15b', '#e8a838'];
+  const swatchesSvg = vgPalette
+    .map(
+      (col, i) =>
+        `<rect x="${rx + 28 + i * 26}" y="138" width="18" height="18" rx="4" fill="${col}" stroke="${theme.border}" stroke-width="0.8"/>`
+    )
+    .join('');
+
+  // Animated 16-column pixel audio equalizer inside the Lo-Fi HUD sub-panel
   const eqHeights = [2, 4, 3, 5, 4, 2, 5, 4, 3, 5, 4, 2, 3, 5, 3, 2];
   const eqRects = [];
-  const eqOriginX = 834;
-  const eqBaseY = 128;
+  const eqOriginX = rx + 46;
+  const eqBaseY = 456;
 
   eqHeights.forEach((h, colIdx) => {
-    const ex = eqOriginX + colIdx * 22;
+    const ex = eqOriginX + colIdx * 28;
     for (let lv = 0; lv < 5; lv++) {
-      const ey = eqBaseY - (lv + 1) * 11;
+      const ey = eqBaseY - (lv + 1) * 12;
       if (lv < h) {
         const shadeIdx = Math.min(4, 1 + Math.floor((lv / 4) * 3.5));
         eqRects.push(
-          `<rect x="${ex}" y="${ey}" width="16" height="8" rx="2" fill="${theme.squares[shadeIdx]}" class="eqb eq${colIdx % 8}"/>`
+          `<rect x="${ex}" y="${ey}" width="20" height="9" rx="2.2" fill="${theme.squares[shadeIdx]}" class="eqb eq${colIdx % 8}"/>`
         );
       } else {
         eqRects.push(
-          `<rect x="${ex}" y="${ey}" width="16" height="8" rx="2" fill="${theme.squares[0]}" opacity="0.45"/>`
+          `<rect x="${ex}" y="${ey}" width="20" height="9" rx="2.2" fill="${theme.squares[0]}" opacity="0.45"/>`
         );
       }
     }
@@ -2013,62 +1998,87 @@ async function renderAnimeSceneCard(config, theme) {
     delayRules.push(`.eq${i}{animation-delay:${(i * 0.14).toFixed(2)}s;}`);
   }
 
+  // Mini 28-square lo-fi timeline bar
+  const progSquares = Array.from({ length: 28 }, (_, i) => {
+    const px = rx + 46 + i * 16;
+    const filled = i < 19;
+    return `<rect x="${px}" y="494" width="11" height="5" rx="1.5" fill="${filled ? theme.squares[i > 15 ? 4 : 3] : theme.squares[0]}"/>`;
+  }).join('');
+
+  const quoteLines = wrapLines(scene.quote || '"I dream my painting, and I paint my dream."', 38, 2);
+  const quoteSvg = quoteLines
+    .map(
+      (line, i) =>
+        `<text x="${rx + 46}" y="${234 + i * 24}" class="mono bold" font-size="14.5" fill="${theme.text}">${esc(line)}</text>`
+    )
+    .join('');
+
   const css = `
-    .sc-bldg, .sc-moon { transform-box: fill-box; transform-origin: center; animation: scRise ${duration}s cubic-bezier(.22,1,.36,1) infinite both; }
-    .sc-moon { animation-delay: 0.25s; }
-    .sc-star { transform-box: fill-box; transform-origin: center; animation: scTwinkle ${duration}s ease-in-out infinite both; }
-    .sc-meteor { transform-box: fill-box; transform-origin: center; animation: scMeteor ${duration}s ease-out infinite both; }
+    .snw { animation: snWave ${duration}s cubic-bezier(.22,1,.36,1) infinite both; }
+    .snstar { animation: snTwinkle ${duration}s ease-in-out infinite both; }
     .eqb { transform-box: fill-box; transform-origin: bottom center; animation: eqPulse 2.2s ease-in-out infinite; }
-    .sc-hud { animation: hudIn ${duration}s ease-out infinite both; animation-delay: 0.45s; }
+    .snhud { animation: hudIn ${duration}s ease-out infinite both; animation-delay: 0.35s; }
     ${delayRules.join('')}
-    @keyframes scRise {
-      0%, 1% { opacity: 0; transform: translateY(10px) scale(0.4); }
-      7%, 85% { opacity: 1; transform: translateY(0) scale(1); }
-      92%, 100% { opacity: 0; transform: translateY(6px) scale(0.4); }
+    @keyframes snWave {
+      0%, 1% { opacity: 0; transform: translateY(1.3px); }
+      8%, 85% { opacity: 1; transform: translateY(0); }
+      92%, 100% { opacity: 0; transform: translateY(0.6px); }
     }
-    @keyframes scTwinkle {
-      0%, 2% { opacity: 0; transform: scale(0.3); }
-      10%, 40% { opacity: 0.95; transform: scale(1); }
-      52% { opacity: 0.35; transform: scale(0.7); }
-      65%, 85% { opacity: 0.95; transform: scale(1); }
-      92%, 100% { opacity: 0; transform: scale(0.3); }
-    }
-    @keyframes scMeteor {
-      0%, 12% { opacity: 0; transform: translate(-12px,-8px) scale(0.3); }
-      18%, 34% { opacity: 1; transform: translate(0,0) scale(1); }
-      42%, 62% { opacity: 0.18; transform: translate(0,0) scale(0.8); }
-      68%, 85% { opacity: 0.92; transform: translate(0,0) scale(1); }
-      92%, 100% { opacity: 0; transform: scale(0.3); }
+    @keyframes snTwinkle {
+      0%, 2% { opacity: 0; }
+      10%, 36% { opacity: 1; }
+      48% { opacity: 0.45; }
+      62%, 85% { opacity: 1; }
+      92%, 100% { opacity: 0; }
     }
     @keyframes eqPulse {
       0%, 100% { opacity: 1; transform: scaleY(1); }
       50% { opacity: 0.45; transform: scaleY(0.55); }
     }
     @keyframes hudIn {
-      0%, 2% { opacity: 0; transform: translateY(8px); }
-      10%, 86% { opacity: 1; transform: translateY(0); }
-      92%, 100% { opacity: 0; transform: translateY(4px); }
+      0%, 2% { opacity: 0; transform: translateX(10px); }
+      10%, 86% { opacity: 1; transform: translateX(0); }
+      92%, 100% { opacity: 0; transform: translateX(4px); }
     }
   `;
 
   const body = [
+    `<defs><rect id="sp" width="0.88" height="0.88" rx="0.18"/></defs>`,
     cardFrame(W, H, theme),
-    `<rect x="30" y="26" width="1220" height="192" rx="12" fill="${theme.surface}" stroke="${theme.border}" stroke-width="1"/>`,
-    `<g>${sceneRects.join('')}</g>`,
-    `<g class="sc-hud">`,
-    `<rect x="814" y="42" width="416" height="126" rx="10" fill="${theme.card}" fill-opacity="0.93" stroke="${theme.accent}" stroke-width="1.2"/>`,
-    `<rect x="834" y="57" width="8" height="8" rx="1.8" fill="${theme.accentPeak}"/>`,
-    `<text x="850" y="65" class="mono bold" font-size="11.5" fill="${theme.accentPeak}">${esc(scene.label)}</text>`,
+    // Left Starry Night pixel art frame
+    `<rect x="32" y="24" width="652" height="512" rx="12" fill="${theme.surface}" stroke="${theme.border}" stroke-width="1"/>`,
+    `<g transform="translate(${originX},${originY}) scale(${step})">`,
+    waveGroups,
+    starGroups,
+    `</g>`,
+    // Right gallery & Lo-Fi HUD panel
+    `<g class="snhud">`,
+    `<rect x="${rx}" y="24" width="${rw}" height="512" rx="12" fill="${theme.surface}" stroke="${theme.border}" stroke-width="1"/>`,
+    `<rect x="${rx + 28}" y="52" width="10" height="10" rx="2" fill="${theme.accent}"/>`,
+    `<text x="${rx + 46}" y="61.5" class="mono bold" font-size="12" fill="${theme.secondary}">PIXEL ART GALLERY // ${cols}x${rows}</text>`,
+    `<text x="${rx + 28}" y="98" class="mono bold" font-size="24" fill="${theme.text}">${esc(scene.title || 'THE STARRY NIGHT')}</text>`,
+    `<text x="${rx + 28}" y="122" class="mono" font-size="13" fill="${theme.secondary}">${esc(scene.artist || 'Vincent van Gogh · 1889')}</text>`,
+    swatchesSvg,
+    `<text x="${rx + rw - 28}" y="151" text-anchor="end" class="mono" font-size="10.5" fill="${theme.secondary}">OIL ON CANVAS</text>`,
+    // Quote sub-panel
+    `<rect x="${rx + 28}" y="186" width="${rw - 56}" height="122" rx="10" fill="${theme.card}" stroke="${theme.border}" stroke-width="1"/>`,
+    `<rect x="${rx + 28}" y="204" width="4" height="86" rx="2" fill="${theme.accent}"/>`,
+    quoteSvg,
+    `<text x="${rx + 46}" y="290" class="mono" font-size="11.5" fill="${theme.secondary}">-- Vincent van Gogh, Saint-Remy-de-Provence</text>`,
+    // Lo-Fi Late-Night Coding sub-panel
+    `<rect x="${rx + 28}" y="330" width="${rw - 56}" height="184" rx="10" fill="${theme.card}" stroke="${theme.accent}" stroke-width="1.2"/>`,
+    `<rect x="${rx + 46}" y="350" width="8" height="8" rx="1.8" fill="${theme.accentPeak}"/>`,
+    `<text x="${rx + 62}" y="358" class="mono bold" font-size="11.5" fill="${theme.accentPeak}">${esc(scene.label || 'LATE NIGHT CODING // 02:34 AM')}</text>`,
     `<g>${eqRects.join('')}</g>`,
-    `<line x1="834" y1="138" x2="1210" y2="138" stroke="${theme.border}" stroke-width="1"/>`,
-    `<text x="834" y="156" class="mono" font-size="11.5" fill="${theme.secondary}">${esc(truncateText(scene.track, 48))}</text>`,
+    `<text x="${rx + 46}" y="480" class="mono" font-size="11.5" fill="${theme.secondary}">${esc(truncateText(scene.track || 'NOW PLAYING: Lo-Fi Synth & Binary Dreams', 48))}</text>`,
+    progSquares,
     `</g>`
   ].join('\n');
 
   return wrapSvg({
     width: W,
     height: H,
-    title: `${scene.label} - Pixel Anime Night Skyline`,
+    title: `${scene.title || 'The Starry Night'} - Pixel Art Gallery and Lo-Fi Coding HUD`,
     css,
     body
   });
@@ -2608,6 +2618,9 @@ async function main() {
   const collagePath = path.resolve(ROOT, config.anime?.collage?.image || 'profile/anime-collage.jpg');
   const collageMosaic = await processCollageMosaic(collagePath, 168, 72);
 
+  const starryPath = path.resolve(ROOT, config.anime?.scene?.image || 'profile/starry-night.jpg');
+  const starryMosaic = await processStarryNightMosaic(starryPath, 100, 78);
+
   await fs.mkdir(CARDS_DIR, { recursive: true });
 
   if (!data) {
@@ -2627,7 +2640,7 @@ async function main() {
       ['stack', await renderStackCard(config, theme)],
       ['anime-quests', await renderAnimeQuestsCard(config, theme)],
       ['projects-header', await renderProjectsHeaderCard(config, theme)],
-      ['anime-scene', await renderAnimeSceneCard(config, theme)],
+      ['anime-scene', await renderAnimeSceneCard(config, starryMosaic, theme)],
       ['quote', await renderQuoteCard(config, theme)],
       ['footer', await renderFooterCard(theme)]
     ];

@@ -91,6 +91,10 @@
       }
     ],
     "scene": {
+      "image": "profile/starry-night.jpg",
+      "title": "THE STARRY NIGHT",
+      "artist": "Vincent van Gogh · 1889",
+      "quote": "\"I dream my painting, and I paint my dream.\"",
       "label": "LATE NIGHT CODING // 02:34 AM",
       "track": "NOW PLAYING: Lo-Fi Synth & Binary Dreams"
     },
