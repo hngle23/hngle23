@@ -7,7 +7,7 @@ import { buildEmbeddedFontCss } from './lib/font.mjs';
 import { renderIconSvg } from './lib/icons.mjs';
 import { buildPixelNameMatrix } from './lib/pixel-font.mjs';
 import { processPortraitGrid } from './lib/portrait.mjs';
-import { buildSampleGithubData, computeStreakMetrics } from './lib/sample-data.mjs';
+import { computeStreakMetrics } from './lib/metrics.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -166,19 +166,6 @@ function getTheme(config, mode) {
     surface: custom.surface || base.surface,
     badgeBg: custom.badgeBg || base.badgeBg
   };
-}
-
-function sampleBadgeSvg(xRight, y, theme) {
-  const w = 104;
-  const h = 22;
-  const x = xRight - w;
-  return [
-    `<g class="sample-badge">`,
-    `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${theme.badgeBg}" stroke="${theme.border}" stroke-width="1"/>`,
-    `<rect x="${x + 9}" y="${y + 7.5}" width="7" height="7" rx="1.5" fill="${theme.accent}"/>`,
-    `<text x="${x + 22}" y="${y + 14.5}" class="mono" font-size="10.5" fill="${theme.secondary}">Sample data</text>`,
-    `</g>`
-  ].join('');
 }
 
 async function wrapSvg({ width, height, title, css, body, includeBold = true }) {
@@ -449,7 +436,7 @@ async function renderHeaderCard(config, portrait, theme) {
 // ============================================================================
 async function renderAboutCard(config, data, theme) {
   const W = 1280;
-  const useLiveCommits = !data.isSample && Array.isArray(data.recentCommits) && data.recentCommits.length > 0;
+  const useLiveCommits = Boolean(data && Array.isArray(data.recentCommits) && data.recentCommits.length > 0);
   const commits = (useLiveCommits ? data.recentCommits : config.about || []).slice(0, 5);
   const rowH = 50;
   const startY = 104;
@@ -723,7 +710,7 @@ async function renderStatsCard(data, theme) {
     `<rect x="30" y="28" width="10" height="10" rx="2" fill="${theme.accent}"/>`,
     `<text x="48" y="37.5" class="mono bold" font-size="14" fill="${theme.text}">GITHUB STATS</text>`,
     `<text x="164" y="37.5" class="mono" font-size="11.5" fill="${theme.secondary}">(log scale)</text>`,
-    data.isSample ? sampleBadgeSvg(W - 28, 22, theme) : `<text x="${W - 28}" y="37.5" text-anchor="end" class="mono" font-size="11.5" fill="${theme.secondary}">${esc(formatNumber(data.stats.followers))} followers</text>`,
+    `<text x="${W - 28}" y="37.5" text-anchor="end" class="mono" font-size="11.5" fill="${theme.secondary}">${esc(formatNumber(data.stats.followers))} followers</text>`,
     `<line x1="30" y1="56" x2="${W - 30}" y2="56" stroke="${theme.border}" stroke-width="1"/>`,
     towersSvg.join('\n')
   ].join('\n');
@@ -867,7 +854,7 @@ async function renderLanguagesCard(data, theme) {
     `<rect x="30" y="28" width="10" height="10" rx="2" fill="${theme.accent}"/>`,
     `<text x="48" y="37.5" class="mono bold" font-size="14" fill="${theme.text}">TOP LANGUAGES</text>`,
     `<text x="176" y="37.5" class="mono" font-size="11.5" fill="${theme.secondary}">1 sq = 1%</text>`,
-    data.isSample ? sampleBadgeSvg(W - 28, 22, theme) : '',
+    `<text x="${W - 30}" y="37.5" text-anchor="end" class="mono" font-size="11.5" fill="${theme.secondary}">${langs.length} languages</text>`,
     `<line x1="30" y1="56" x2="${W - 30}" y2="56" stroke="${theme.border}" stroke-width="1"/>`,
     gridSvg.join('\n'),
     legendSvg.join('\n')
@@ -1206,7 +1193,7 @@ async function renderStreakCard(data, theme) {
     cardFrame(W, H, theme),
     `<rect x="34" y="28" width="10" height="10" rx="2" fill="${theme.accent}"/>`,
     `<text x="52" y="37.5" class="mono bold" font-size="14" fill="${theme.text}">CONTRIBUTION STREAK</text>`,
-    data.isSample ? sampleBadgeSvg(W - 34, 22, theme) : `<text x="${W - 34}" y="37.5" text-anchor="end" class="mono" font-size="11.5" fill="${theme.secondary}">Last 53 weeks</text>`,
+    `<text x="${W - 34}" y="37.5" text-anchor="end" class="mono" font-size="11.5" fill="${theme.secondary}">Last 53 weeks</text>`,
     `<line x1="34" y1="56" x2="${W - 34}" y2="56" stroke="${theme.border}" stroke-width="1"/>`,
     // Day axis labels
     `<text x="34" y="${gy + step * 1 + 10}" class="mono" font-size="10.5" fill="${theme.secondary}">Mon</text>`,
@@ -1330,9 +1317,7 @@ async function renderRhythmCard(data, theme) {
     cardFrame(W, H, theme),
     `<rect x="30" y="28" width="10" height="10" rx="2" fill="${theme.accent}"/>`,
     `<text x="48" y="37.5" class="mono bold" font-size="14" fill="${theme.text}">WEEKLY RHYTHM</text>`,
-    data.isSample
-      ? sampleBadgeSvg(W - 28, 22, theme)
-      : `<text x="${W - 30}" y="37.5" text-anchor="end" class="mono" font-size="11.5" fill="${theme.secondary}">Peak: ${peakRow.label} (${formatNumber(peakRow.count)})</text>`,
+    `<text x="${W - 30}" y="37.5" text-anchor="end" class="mono" font-size="11.5" fill="${theme.secondary}">Peak: ${peakRow.label} (${formatNumber(peakRow.count)})</text>`,
     `<line x1="30" y1="56" x2="${W - 30}" y2="56" stroke="${theme.border}" stroke-width="1"/>`,
     rowsSvg.join('\n')
   ].join('\n');
@@ -1444,9 +1429,7 @@ async function renderMomentumCard(data, theme) {
     cardFrame(W, H, theme),
     `<rect x="30" y="28" width="10" height="10" rx="2" fill="${theme.accent}"/>`,
     `<text x="48" y="37.5" class="mono bold" font-size="14" fill="${theme.text}">MONTHLY MOMENTUM</text>`,
-    data.isSample
-      ? sampleBadgeSvg(W - 28, 22, theme)
-      : `<text x="${W - 30}" y="37.5" text-anchor="end" class="mono" font-size="11.5" fill="${theme.secondary}">Peak: ${peak.label} (${formatNumber(peak.count)})</text>`,
+    `<text x="${W - 30}" y="37.5" text-anchor="end" class="mono" font-size="11.5" fill="${theme.secondary}">Peak: ${peak.label} (${formatNumber(peak.count)})</text>`,
     `<line x1="30" y1="56" x2="${W - 30}" y2="56" stroke="${theme.border}" stroke-width="1"/>`,
     colsSvg.join('\n')
   ].join('\n');
@@ -1947,43 +1930,52 @@ function buildReadme(config) {
 // ============================================================================
 // MAIN
 // ============================================================================
-async function loadGithubData(config) {
+async function loadGithubData() {
   try {
     const raw = await fs.readFile(DATA_PATH, 'utf8');
-    const parsed = JSON.parse(raw);
-    return { ...parsed, isSample: false };
+    return JSON.parse(raw);
   } catch {
-    console.log('No profile/data/github.json found — rendering with deterministic sample data.');
-    return buildSampleGithubData(config.username);
+    return null;
   }
 }
 
 async function main() {
   const config = JSON.parse(await fs.readFile(CONFIG_PATH, 'utf8'));
-  const data = await loadGithubData(config);
+  const data = await loadGithubData();
 
   const photoPath = path.resolve(ROOT, config.photo || 'profile/avatar.jpg');
   const portrait = await processPortraitGrid(photoPath, 40);
 
   await fs.mkdir(CARDS_DIR, { recursive: true });
 
+  if (!data) {
+    console.log(
+      'No profile/data/github.json found — skipping live-data cards (stats, languages, streak, rhythm, momentum, about) so existing real GitHub data is never overwritten with fake sample data.'
+    );
+  }
+
   const outputs = [];
   for (const mode of ['light', 'dark']) {
     const theme = getTheme(config, mode);
     const cards = [
       ['header', await renderHeaderCard(config, portrait, theme)],
-      ['about', await renderAboutCard(config, data, theme)],
       ['focus', await renderFocusCard(config, theme)],
       ['stack', await renderStackCard(config, theme)],
-      ['stats', await renderStatsCard(data, theme)],
-      ['languages', await renderLanguagesCard(data, theme)],
-      ['streak', await renderStreakCard(data, theme)],
-      ['rhythm', await renderRhythmCard(data, theme)],
-      ['momentum', await renderMomentumCard(data, theme)],
       ['projects-header', await renderProjectsHeaderCard(config, theme)],
       ['quote', await renderQuoteCard(config, theme)],
       ['footer', await renderFooterCard(theme)]
     ];
+
+    if (data) {
+      cards.push(
+        ['about', await renderAboutCard(config, data, theme)],
+        ['stats', await renderStatsCard(data, theme)],
+        ['languages', await renderLanguagesCard(data, theme)],
+        ['streak', await renderStreakCard(data, theme)],
+        ['rhythm', await renderRhythmCard(data, theme)],
+        ['momentum', await renderMomentumCard(data, theme)]
+      );
+    }
 
     const projects = (config.projects || []).slice(0, 4);
     for (let i = 0; i < projects.length; i++) {

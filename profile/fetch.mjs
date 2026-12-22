@@ -38,7 +38,7 @@ const OVERVIEW_QUERY = `
       followers {
         totalCount
       }
-      repositories(ownerAffiliations: OWNER, isFork: false, privacy: PUBLIC) {
+      repositories(ownerAffiliations: OWNER, isFork: false) {
         totalCount
       }
       pullRequests {
@@ -101,7 +101,6 @@ const REPOS_PAGE_QUERY = `
       repositories(
         ownerAffiliations: OWNER
         isFork: false
-        privacy: PUBLIC
         first: 100
         after: $cursor
         orderBy: { field: STARGAZERS, direction: DESC }
@@ -112,6 +111,7 @@ const REPOS_PAGE_QUERY = `
         }
         nodes {
           name
+          isPrivate
           stargazerCount
           languages(first: 10, orderBy: { field: SIZE, direction: DESC }) {
             edges {
@@ -131,7 +131,7 @@ const REPOS_PAGE_QUERY = `
 async function main() {
   const token = process.env.GITHUB_TOKEN?.trim();
   if (!token) {
-    console.log('GITHUB_TOKEN is not set. Skipping GitHub GraphQL fetch (renderer will use sample data if no cached data exists).');
+    console.log('GITHUB_TOKEN is not set. Skipping GitHub GraphQL fetch (existing live-data SVG cards will be preserved).');
     return;
   }
 
@@ -149,6 +149,7 @@ async function main() {
   }
 
   let stars = 0;
+  let privateRepoCount = 0;
   const languageMap = new Map();
   let cursor = null;
   let hasNextPage = true;
@@ -159,6 +160,7 @@ async function main() {
     if (!repoConn) break;
 
     for (const repo of repoConn.nodes || []) {
+      if (repo.isPrivate) privateRepoCount += 1;
       stars += repo.stargazerCount || 0;
       for (const edge of repo.languages?.edges || []) {
         const name = edge.node?.name;
@@ -236,7 +238,9 @@ async function main() {
 
   await fs.mkdir(DATA_DIR, { recursive: true });
   await fs.writeFile(OUTPUT_PATH, `${JSON.stringify(payload, null, 2)}\n`, 'utf8');
-  console.log(`Saved GitHub data to ${path.relative(process.cwd(), OUTPUT_PATH)}`);
+  console.log(
+    `Saved live GitHub data for @${user.login}: ${payload.calendar.totalContributions} contributions (${contrib.restrictedContributionsCount || 0} private), ${payload.stats.repos} repos (${privateRepoCount} private) -> ${path.relative(process.cwd(), OUTPUT_PATH)}`
+  );
 }
 
 main().catch((err) => {
