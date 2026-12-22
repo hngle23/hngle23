@@ -30,6 +30,7 @@ function buildReadmeStackHtml(config, mode) {
       </div>
       <div class="gh-body">
         <div class="row">${img('header', `${config.headerName} header`, '100%')}</div>
+        <div class="row">${img('anime-banner', 'Kaiser Impact Anime Banner', '100%')}</div>
         <div class="row">${img('about', 'About git log', '100%')}</div>
         <div class="row">${img('focus', 'Focus and domains', '100%')}</div>
         <div class="row">${img('stack', 'Tech stack', '100%')}</div>
@@ -42,6 +43,7 @@ function buildReadmeStackHtml(config, mode) {
           ${img('rhythm', 'Weekly rhythm', '49%')}
           ${img('momentum', 'Monthly momentum', '49%')}
         </div>
+        <div class="row">${img('anime-quests', 'Anime Quest Log', '100%')}</div>
         <div class="row">${img('projects-header', 'Selected projects', '100%')}</div>
         <div class="row pair">
           ${projects
@@ -61,6 +63,7 @@ function buildReadmeStackHtml(config, mode) {
             )
             .join('')}
         </div>
+        <div class="row">${img('anime-scene', 'Pixel Anime Skyline Scene', '100%')}</div>
         <div class="row">${img('quote', 'Manifesto quote', '100%')}</div>
         <div class="row links-row">
           ${links

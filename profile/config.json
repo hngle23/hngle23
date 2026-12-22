@@ -58,6 +58,43 @@
     "text": "\"Every system has a way in, every puzzle has a solution.\"",
     "status": "OPEN TO COLLAB"
   },
+  "anime": {
+    "tag": "BLUE ROSE · EGOIST PROTOCOL // 001",
+    "title": "KAISER IMPACT // HNGLE",
+    "subtitle": "Breaking limits across code, security & AI",
+    "stats": [
+      { "label": "CODE", "value": 94 },
+      { "label": "RE/SEC", "value": 91 },
+      { "label": "AI/CV", "value": 88 },
+      { "label": "EGO", "value": 99 }
+    ],
+    "rankTitle": "RANK: S+",
+    "rankSub": "EGOIST CLASS",
+    "quests": [
+      {
+        "tag": "MAIN QUEST",
+        "title": "Master Reverse Engineering & Protocol Internals",
+        "progress": 86,
+        "level": "LV.86"
+      },
+      {
+        "tag": "SIDE QUEST",
+        "title": "Ship Multi-Model AI & Real-Time Vision Systems",
+        "progress": 92,
+        "level": "LV.92"
+      },
+      {
+        "tag": "DAILY GRIND",
+        "title": "Keep Coding Streak Alive & Polish Pixel Craft",
+        "progress": 80,
+        "level": "LV.80"
+      }
+    ],
+    "scene": {
+      "label": "LATE NIGHT CODING // 02:34 AM",
+      "track": "NOW PLAYING: Lo-Fi Synth & Binary Dreams"
+    }
+  },
   "stack": [
     { "name": "Python", "icon": "python" },
     { "name": "JavaScript", "icon": "javascript" },

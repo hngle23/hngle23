@@ -10,6 +10,14 @@
 
 <p align="center">
 <picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/anime-banner-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./profile/cards/anime-banner-light.svg">
+  <img alt="KAISER IMPACT // HNGLE - Pixel Blue Rose and Anime HUD" src="./profile/cards/anime-banner-light.svg" width="100%">
+</picture>
+</p>
+
+<p align="center">
+<picture>
   <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/about-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="./profile/cards/about-light.svg">
   <img alt="About HNGLE as a git log graph" src="./profile/cards/about-light.svg" width="100%">
@@ -68,6 +76,14 @@
 
 <p align="center">
 <picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/anime-quests-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./profile/cards/anime-quests-light.svg">
+  <img alt="Anime RPG quest log for HNGLE" src="./profile/cards/anime-quests-light.svg" width="100%">
+</picture>
+</p>
+
+<p align="center">
+<picture>
   <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/projects-header-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="./profile/cards/projects-header-light.svg">
   <img alt="Selected projects heading" src="./profile/cards/projects-header-light.svg" width="100%">
@@ -106,6 +122,14 @@
   <img alt="chatbots-web: Multi-model AI chatbot &amp; computer vision research repositories." src="./profile/cards/project-3-light.svg" width="49%">
 </picture>
 </a>
+</p>
+
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/anime-scene-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./profile/cards/anime-scene-light.svg">
+  <img alt="Pixel anime night skyline and lo-fi coding HUD for HNGLE" src="./profile/cards/anime-scene-light.svg" width="100%">
+</picture>
 </p>
 
 <p align="center">

@@ -6,6 +6,12 @@ import { fileURLToPath } from 'node:url';
 import { buildEmbeddedFontCss } from './lib/font.mjs';
 import { renderIconSvg } from './lib/icons.mjs';
 import { buildPixelNameMatrix } from './lib/pixel-font.mjs';
+import {
+  PIXEL_ANIME_EYE,
+  PIXEL_BLUE_ROSE,
+  PIXEL_MOON,
+  PIXEL_RANK_CREST
+} from './lib/pixel-art.mjs';
 import { processPortraitGrid } from './lib/portrait.mjs';
 import { computeStreakMetrics } from './lib/metrics.mjs';
 
@@ -1496,6 +1502,484 @@ async function renderMomentumCard(data, theme) {
 }
 
 // ============================================================================
+// ANIME CARD A: KAISER IMPACT HERO BANNER (Full width: 1280 x 264)
+// ============================================================================
+async function renderAnimeBannerCard(config, theme) {
+  const W = 1280;
+  const H = 264;
+  const duration = 13;
+  const anime = config.anime || {};
+  const stats = (anime.stats || []).slice(0, 4);
+
+  // Left: Pixel Blue Rose (16x18) inside showcase box
+  const rSq = 9;
+  const rStep = 11; // 16*11-2 = 174, 18*11-2 = 196
+  const rOriginX = 50;
+  const rOriginY = 34;
+  const roseRects = [];
+
+  for (let r = 0; r < PIXEL_BLUE_ROSE.length; r++) {
+    for (let c = 0; c < PIXEL_BLUE_ROSE[r].length; c++) {
+      const ch = PIXEL_BLUE_ROSE[r][c];
+      const x = rOriginX + c * rStep;
+      const y = rOriginY + r * rStep;
+      if (ch === '.') {
+        roseRects.push(
+          `<rect x="${x}" y="${y}" width="${rSq}" height="${rSq}" rx="2" fill="${theme.squares[0]}" opacity="0.35"/>`
+        );
+      } else {
+        const lvl = Number(ch);
+        const dist = Math.hypot(c - 7.5, r - 5.5);
+        const bucket = Math.min(14, Math.floor(dist * 1.1));
+        roseRects.push(
+          `<rect x="${x}" y="${y}" width="${rSq}" height="${rSq}" rx="2" fill="${theme.squares[lvl]}" class="rsq rs${bucket}"/>`
+        );
+      }
+    }
+  }
+
+  // Right: Pixel Glowing Anime Eye (20x11) inside HUD frame
+  const eSq = 9.5;
+  const eStep = 11.5; // 20*11.5-2 = 228, 11*11.5-2 = 124.5
+  const eOriginX = 998;
+  const eOriginY = 58;
+  const eyeRects = [];
+
+  for (let r = 0; r < PIXEL_ANIME_EYE.length; r++) {
+    for (let c = 0; c < PIXEL_ANIME_EYE[r].length; c++) {
+      const ch = PIXEL_ANIME_EYE[r][c];
+      const x = (eOriginX + c * eStep).toFixed(1);
+      const y = (eOriginY + r * eStep).toFixed(1);
+      if (ch === '.') {
+        eyeRects.push(
+          `<rect x="${x}" y="${y}" width="${eSq}" height="${eSq}" rx="2" fill="${theme.squares[0]}" opacity="0.3"/>`
+        );
+      } else {
+        const lvl = Number(ch);
+        const bucket = Math.min(14, Math.floor(Math.abs(c - 9.5) * 1.4));
+        eyeRects.push(
+          `<rect x="${x}" y="${y}" width="${eSq}" height="${eSq}" rx="2" fill="${theme.squares[lvl]}" class="esq es${bucket}"/>`
+        );
+      }
+    }
+  }
+
+  // Center: 2x2 RPG Pixel Stat Gauges
+  const statBarsSvg = [];
+  const delayRules = [];
+  const gaugeCells = 12;
+
+  stats.forEach((st, idx) => {
+    const col = idx % 2;
+    const row = Math.floor(idx / 2);
+    const sx = 274 + col * 340;
+    const sy = 152 + row * 48;
+    const filled = Math.max(1, Math.min(gaugeCells, Math.round((st.value / 100) * gaugeCells)));
+    const isMax = st.value >= 95;
+
+    statBarsSvg.push(
+      `<text x="${sx}" y="${sy + 10}" class="mono bold" font-size="12" fill="${isMax ? theme.accentPeak : theme.secondary}">${esc(st.label)}</text>`,
+      `<text x="${sx + 292}" y="${sy + 10}" text-anchor="end" class="mono bold" font-size="12" fill="${theme.text}">${st.value}</text>`
+    );
+
+    for (let k = 0; k < gaugeCells; k++) {
+      const bx = sx + 66 + k * 16;
+      statBarsSvg.push(
+        `<rect x="${bx}" y="${sy - 1}" width="12" height="12" rx="2.5" fill="${theme.squares[0]}" opacity="0.55"/>`
+      );
+      if (k < filled) {
+        const shadeIdx = isMax
+          ? Math.min(4, 2 + Math.floor((k / (gaugeCells - 1)) * 2.5))
+          : Math.min(3, 1 + Math.floor((k / (gaugeCells - 1)) * 2.5));
+        const b = (idx * 3 + k) % 15;
+        statBarsSvg.push(
+          `<rect x="${bx}" y="${sy - 1}" width="12" height="12" rx="2.5" fill="${theme.squares[shadeIdx]}" class="asq as${b}"/>`
+        );
+      }
+    }
+  });
+
+  // Subtle horizontal anime speed-lines made of elongated pixel dashes
+  const speedLines = [
+    { x: 274, y: 24, w: 120 },
+    { x: 420, y: 24, w: 54 },
+    { x: 510, y: 24, w: 180 },
+    { x: 730, y: 24, w: 84 },
+    { x: 840, y: 24, w: 110 }
+  ]
+    .map(
+      (l, i) =>
+        `<rect x="${l.x}" y="${l.y}" width="${l.w}" height="4" rx="2" fill="${theme.squares[1 + (i % 3)]}" class="sline sl${i}"/>`
+    )
+    .join('');
+
+  for (let i = 0; i < 15; i++) {
+    delayRules.push(`.rs${i}{animation-delay:${(i * 0.07).toFixed(2)}s;}`);
+    delayRules.push(`.es${i}{animation-delay:${(0.45 + i * 0.06).toFixed(2)}s;}`);
+    delayRules.push(`.as${i}{animation-delay:${(0.35 + i * 0.07).toFixed(2)}s;}`);
+  }
+  for (let i = 0; i < 5; i++) {
+    delayRules.push(`.sl${i}{animation-delay:${(i * 0.12).toFixed(2)}s;}`);
+  }
+
+  const css = `
+    .rsq, .esq, .asq { transform-box: fill-box; transform-origin: center; animation: apop ${duration}s cubic-bezier(.22,1,.36,1) infinite both; }
+    .sline { transform-box: fill-box; transform-origin: left center; animation: sstreak ${duration}s ease-out infinite both; }
+    .ahead { animation: ahIn ${duration}s ease-out infinite both; animation-delay: 0.2s; }
+    ${delayRules.join('')}
+    @keyframes apop {
+      0%, 1% { opacity: 0; transform: scale(0.2); }
+      7%, 85% { opacity: 1; transform: scale(1); }
+      92%, 100% { opacity: 0; transform: scale(0.25); }
+    }
+    @keyframes sstreak {
+      0%, 1% { opacity: 0; transform: scaleX(0.05) translateX(-18px); }
+      8%, 85% { opacity: 0.85; transform: scaleX(1) translateX(0); }
+      92%, 100% { opacity: 0; transform: scaleX(0.1) translateX(24px); }
+    }
+    @keyframes ahIn {
+      0%, 2% { opacity: 0; transform: translateX(-10px); }
+      9%, 86% { opacity: 1; transform: translateX(0); }
+      92%, 100% { opacity: 0; transform: translateX(4px); }
+    }
+  `;
+
+  const body = [
+    cardFrame(W, H, theme),
+    `<rect x="34" y="24" width="208" height="216" rx="12" fill="${theme.surface}" stroke="${theme.border}" stroke-width="1"/>`,
+    `<g>${roseRects.join('')}</g>`,
+    speedLines,
+    `<g class="ahead">`,
+    `<rect x="274" y="42" width="332" height="24" rx="5" fill="${theme.badgeBg}" stroke="${theme.accent}" stroke-width="1"/>`,
+    `<rect x="284" y="50" width="8" height="8" rx="1.8" fill="${theme.accentPeak}"/>`,
+    `<text x="300" y="58" class="mono bold" font-size="11" fill="${theme.accentPeak}">${esc(anime.tag || 'BLUE ROSE · EGOIST PROTOCOL // 001')}</text>`,
+    `<text x="274" y="102" class="mono bold" font-size="25" fill="${theme.text}">${esc(anime.title || `KAISER IMPACT // ${config.headerName}`)}</text>`,
+    `<text x="274" y="128" class="mono" font-size="13.5" fill="${theme.secondary}">${esc(anime.subtitle || config.role)}</text>`,
+    `</g>`,
+    `<g>${statBarsSvg.join('')}</g>`,
+    `<rect x="976" y="24" width="270" height="216" rx="12" fill="${theme.surface}" stroke="${theme.border}" stroke-width="1"/>`,
+    `<rect x="994" y="38" width="8" height="8" rx="1.8" fill="${theme.accent}"/>`,
+    `<text x="1008" y="45.5" class="mono bold" font-size="10.5" fill="${theme.secondary}">METAVISION // ACTIVE</text>`,
+    `<g>${eyeRects.join('')}</g>`,
+    `<line x1="994" y1="196" x2="1228" y2="196" stroke="${theme.border}" stroke-width="1"/>`,
+    `<text x="994" y="218" class="mono" font-size="11" fill="${theme.secondary}">AURA: ICE BLUE</text>`,
+    `<text x="1228" y="218" text-anchor="end" class="mono bold" font-size="11" fill="${theme.accentPeak}">SYNC 100%</text>`
+  ].join('\n');
+
+  return wrapSvg({
+    width: W,
+    height: H,
+    title: `${anime.title || 'Kaiser Impact'} - Pixel Blue Rose and Anime HUD`,
+    css,
+    body
+  });
+}
+
+// ============================================================================
+// ANIME CARD B: RPG QUEST LOG BOARD (Full width: 1280 x 238)
+// ============================================================================
+async function renderAnimeQuestsCard(config, theme) {
+  const W = 1280;
+  const H = 238;
+  const duration = 12;
+  const anime = config.anime || {};
+  const quests = (anime.quests || []).slice(0, 3);
+
+  const cSq = 9.5;
+  const cStep = 11.5;
+  const cOriginX = 68;
+  const cOriginY = 38;
+  const crestRects = [];
+  for (let r = 0; r < PIXEL_RANK_CREST.length; r++) {
+    for (let c = 0; c < PIXEL_RANK_CREST[r].length; c++) {
+      const ch = PIXEL_RANK_CREST[r][c];
+      const x = (cOriginX + c * cStep).toFixed(1);
+      const y = (cOriginY + r * cStep).toFixed(1);
+      if (ch === '.') {
+        crestRects.push(
+          `<rect x="${x}" y="${y}" width="${cSq}" height="${cSq}" rx="2" fill="${theme.squares[0]}" opacity="0.35"/>`
+        );
+      } else {
+        const lvl = Number(ch);
+        const b = (r + c) % 12;
+        crestRects.push(
+          `<rect x="${x}" y="${y}" width="${cSq}" height="${cSq}" rx="2" fill="${theme.squares[lvl]}" class="csq cs${b}"/>`
+        );
+      }
+    }
+  }
+
+  const rowsSvg = [];
+  const delayRules = [];
+  const totalBars = 16;
+
+  quests.forEach((q, idx) => {
+    const ry = 66 + idx * 50;
+    const filled = Math.max(1, Math.min(totalBars, Math.round(((q.progress || 75) / 100) * totalBars)));
+    delayRules.push(`.qr${idx}{animation-delay:${(0.2 + idx * 0.22).toFixed(2)}s;}`);
+
+    const bars = [];
+    for (let k = 0; k < totalBars; k++) {
+      const bx = 910 + k * 14;
+      bars.push(
+        `<rect x="${bx}" y="${ry + 16}" width="10.5" height="10.5" rx="2.2" fill="${theme.squares[0]}" opacity="0.55"/>`
+      );
+      if (k < filled) {
+        const shadeIdx = Math.min(4, 1 + Math.floor((k / (totalBars - 1)) * 3.5));
+        const b = (idx * 4 + k) % 16;
+        bars.push(
+          `<rect x="${bx}" y="${ry + 16}" width="10.5" height="10.5" rx="2.2" fill="${theme.squares[shadeIdx]}" class="qbsq qb${b}"/>`
+        );
+      }
+    }
+
+    rowsSvg.push(
+      `<g class="qrow qr${idx}">`,
+      `<rect x="256" y="${ry}" width="988" height="42" rx="10" fill="${theme.surface}" stroke="${theme.border}" stroke-width="1"/>`,
+      `<rect x="270" y="${ry + 10}" width="104" height="22" rx="5" fill="${theme.badgeBg}" stroke="${theme.accent}" stroke-width="1"/>`,
+      `<text x="322" y="${ry + 24.5}" text-anchor="middle" class="mono bold" font-size="10.5" fill="${theme.accentPeak}">${esc(q.tag || 'QUEST')}</text>`,
+      `<text x="390" y="${ry + 25.5}" class="mono bold" font-size="13.5" fill="${theme.text}">${esc(truncateText(q.title, 48))}</text>`,
+      bars.join(''),
+      `<text x="1226" y="${ry + 25.5}" text-anchor="end" class="mono bold" font-size="12.5" fill="${theme.accentPeak}">${esc(q.level || `${q.progress}%`)}</text>`,
+      `</g>`
+    );
+  });
+
+  for (let i = 0; i < 12; i++) {
+    delayRules.push(`.cs${i}{animation-delay:${(i * 0.06).toFixed(2)}s;}`);
+  }
+  for (let i = 0; i < 16; i++) {
+    delayRules.push(`.qb${i}{animation-delay:${(0.35 + i * 0.06).toFixed(2)}s;}`);
+  }
+
+  const css = `
+    .csq, .qbsq { transform-box: fill-box; transform-origin: center; animation: qpop ${duration}s cubic-bezier(.22,1,.36,1) infinite both; }
+    .qrow { animation: qrIn ${duration}s ease-out infinite both; }
+    ${delayRules.join('')}
+    @keyframes qpop {
+      0%, 1% { opacity: 0; transform: scale(0.2); }
+      7%, 85% { opacity: 1; transform: scale(1); }
+      92%, 100% { opacity: 0; transform: scale(0.25); }
+    }
+    @keyframes qrIn {
+      0%, 2% { opacity: 0; transform: translateX(12px); }
+      9%, 86% { opacity: 1; transform: translateX(0); }
+      92%, 100% { opacity: 0; transform: translateX(5px); }
+    }
+  `;
+
+  const body = [
+    cardFrame(W, H, theme),
+    `<rect x="36" y="24" width="190" height="190" rx="12" fill="${theme.surface}" stroke="${theme.border}" stroke-width="1"/>`,
+    `<g>${crestRects.join('')}</g>`,
+    `<text x="131" y="182" text-anchor="middle" class="mono bold" font-size="13" fill="${theme.text}">${esc(anime.rankTitle || 'RANK: S+')}</text>`,
+    `<text x="131" y="200" text-anchor="middle" class="mono" font-size="10.5" fill="${theme.secondary}">${esc(anime.rankSub || 'EGOIST CLASS')}</text>`,
+    `<rect x="256" y="30" width="10" height="10" rx="2" fill="${theme.accent}"/>`,
+    `<text x="274" y="39.5" class="mono bold" font-size="14" fill="${theme.text}">QUEST LOG // ACTIVE OBJECTIVES</text>`,
+    `<text x="${W - 36}" y="39.5" text-anchor="end" class="mono" font-size="11.5" fill="${theme.secondary}">SEASON 2026</text>`,
+    rowsSvg.join('\n')
+  ].join('\n');
+
+  return wrapSvg({
+    width: W,
+    height: H,
+    title: 'Anime Quest Log and Active Objectives',
+    css,
+    body
+  });
+}
+
+// ============================================================================
+// ANIME CARD C: LO-FI PIXEL SKYLINE SCENE (Full width: 1280 x 244)
+// ============================================================================
+async function renderAnimeSceneCard(config, theme) {
+  const W = 1280;
+  const H = 244;
+  const duration = 12.5;
+  const scene = config.anime?.scene || {
+    label: 'LATE NIGHT CODING // 02:34 AM',
+    track: 'NOW PLAYING: Lo-Fi Synth & Binary Dreams'
+  };
+
+  const cols = 75;
+  const rows = 11;
+  const sq = 13;
+  const gap = 3;
+  const step = sq + gap;
+  const gx = 41;
+  const gy = 36;
+
+  const buildingProfile = [
+    3, 3, 5, 5, 5, 2, 2, 4, 4, 6, 6, 6, 3, 2, 5, 5, 7, 7, 7, 7, 4, 3, 2, 5, 5,
+    6, 6, 4, 4, 8, 8, 8, 5, 3, 3, 6, 6, 7, 7, 4, 2, 4, 5, 5, 3, 2, 6, 6, 7, 7,
+    5, 4, 3, 5, 5, 4, 3, 2, 4, 4, 6, 6, 5, 3, 3, 5, 5, 4, 2, 3, 5, 5, 4, 3, 3
+  ];
+
+  const stars = [
+    [2, 1], [16, 1], [23, 2], [29, 0], [36, 1], [42, 0], [49, 2],
+    [13, 3], [21, 0], [34, 2], [45, 1], [54, 0], [60, 1], [67, 0]
+  ];
+  const starMap = new Map(stars.map(([c, r], i) => [`${c},${r}`, i]));
+
+  const meteorCells = [
+    [35, 1, 2], [36, 1, 3], [37, 2, 3], [38, 2, 4], [39, 3, 4]
+  ];
+  const meteorMap = new Map(meteorCells.map(([c, r, lvl], i) => [`${c},${r}`, { lvl, idx: i }]));
+
+  const sceneRects = [];
+  const delayRules = [];
+  const seed = hashSeed(`${config.username}|skyline`);
+
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const x = gx + c * step;
+      const y = gy + r * step;
+      const fromBottom = rows - r;
+      const bHeight = buildingProfile[c % buildingProfile.length];
+
+      const mr = r;
+      const mc = c - 5;
+      const moonCh =
+        mr >= 0 && mr < PIXEL_MOON.length && mc >= 0 && mc < PIXEL_MOON[0].length
+          ? PIXEL_MOON[mr][mc]
+          : '.';
+
+      if (moonCh !== '.') {
+        const lvl = Number(moonCh);
+        sceneRects.push(
+          `<rect x="${x}" y="${y}" width="${sq}" height="${sq}" rx="2.6" fill="${theme.squares[lvl]}" class="sc-moon"/>`
+        );
+        continue;
+      }
+
+      const mHit = meteorMap.get(`${c},${r}`);
+      if (mHit) {
+        sceneRects.push(
+          `<rect x="${x}" y="${y}" width="${sq}" height="${sq}" rx="2.6" fill="${theme.squares[mHit.lvl]}" class="sc-meteor sm${mHit.idx}"/>`
+        );
+        continue;
+      }
+
+      if (fromBottom <= bHeight) {
+        const winHash = ((seed + r * 53 + c * 97) >>> 0) % 100;
+        const isWindow = fromBottom < bHeight && fromBottom > 1 && winHash < 24;
+        const lvl = isWindow ? (winHash < 9 ? 4 : 3) : fromBottom === bHeight ? 2 : 1;
+        const b = Math.min(18, Math.floor(c / 4));
+        const winCls = isWindow ? ` sc-win sw${winHash % 6}` : '';
+        sceneRects.push(
+          `<rect x="${x}" y="${y}" width="${sq}" height="${sq}" rx="2.6" fill="${theme.squares[lvl]}" class="sc-bldg sb${b}${winCls}"/>`
+        );
+      } else if (starMap.has(`${c},${r}`)) {
+        const sIdx = starMap.get(`${c},${r}`);
+        sceneRects.push(
+          `<rect x="${x}" y="${y}" width="${sq}" height="${sq}" rx="2.6" fill="${theme.squares[3]}" class="sc-star st${sIdx % 6}"/>`
+        );
+      } else {
+        sceneRects.push(
+          `<rect x="${x}" y="${y}" width="${sq}" height="${sq}" rx="2.6" fill="${theme.squares[0]}" opacity="0.55"/>`
+        );
+      }
+    }
+  }
+
+  for (let b = 0; b <= 18; b++) {
+    delayRules.push(`.sb${b}{animation-delay:${(b * 0.055).toFixed(3)}s;}`);
+  }
+  for (let i = 0; i < 6; i++) {
+    delayRules.push(`.st${i}{animation-delay:${(0.3 + i * 0.25).toFixed(2)}s;}`);
+    delayRules.push(`.sw${i}{animation-delay:${(0.5 + i * 0.18).toFixed(2)}s;}`);
+  }
+  for (let i = 0; i < 5; i++) {
+    delayRules.push(`.sm${i}{animation-delay:${(1.4 + i * 0.1).toFixed(2)}s;}`);
+  }
+
+  const eqHeights = [2, 4, 3, 5, 4, 2, 5, 4, 3, 5, 4, 2, 3, 5, 3, 2];
+  const eqRects = [];
+  const eqOriginX = 834;
+  const eqBaseY = 128;
+
+  eqHeights.forEach((h, colIdx) => {
+    const ex = eqOriginX + colIdx * 22;
+    for (let lv = 0; lv < 5; lv++) {
+      const ey = eqBaseY - (lv + 1) * 11;
+      if (lv < h) {
+        const shadeIdx = Math.min(4, 1 + Math.floor((lv / 4) * 3.5));
+        eqRects.push(
+          `<rect x="${ex}" y="${ey}" width="16" height="8" rx="2" fill="${theme.squares[shadeIdx]}" class="eqb eq${colIdx % 8}"/>`
+        );
+      } else {
+        eqRects.push(
+          `<rect x="${ex}" y="${ey}" width="16" height="8" rx="2" fill="${theme.squares[0]}" opacity="0.45"/>`
+        );
+      }
+    }
+  });
+  for (let i = 0; i < 8; i++) {
+    delayRules.push(`.eq${i}{animation-delay:${(i * 0.14).toFixed(2)}s;}`);
+  }
+
+  const css = `
+    .sc-bldg, .sc-moon { transform-box: fill-box; transform-origin: center; animation: scRise ${duration}s cubic-bezier(.22,1,.36,1) infinite both; }
+    .sc-moon { animation-delay: 0.25s; }
+    .sc-star { transform-box: fill-box; transform-origin: center; animation: scTwinkle ${duration}s ease-in-out infinite both; }
+    .sc-meteor { transform-box: fill-box; transform-origin: center; animation: scMeteor ${duration}s ease-out infinite both; }
+    .eqb { transform-box: fill-box; transform-origin: bottom center; animation: eqPulse 2.2s ease-in-out infinite; }
+    .sc-hud { animation: hudIn ${duration}s ease-out infinite both; animation-delay: 0.45s; }
+    ${delayRules.join('')}
+    @keyframes scRise {
+      0%, 1% { opacity: 0; transform: translateY(10px) scale(0.4); }
+      7%, 85% { opacity: 1; transform: translateY(0) scale(1); }
+      92%, 100% { opacity: 0; transform: translateY(6px) scale(0.4); }
+    }
+    @keyframes scTwinkle {
+      0%, 2% { opacity: 0; transform: scale(0.3); }
+      10%, 40% { opacity: 0.95; transform: scale(1); }
+      52% { opacity: 0.35; transform: scale(0.7); }
+      65%, 85% { opacity: 0.95; transform: scale(1); }
+      92%, 100% { opacity: 0; transform: scale(0.3); }
+    }
+    @keyframes scMeteor {
+      0%, 12% { opacity: 0; transform: translate(-12px,-8px) scale(0.3); }
+      18%, 34% { opacity: 1; transform: translate(0,0) scale(1); }
+      42%, 62% { opacity: 0.18; transform: translate(0,0) scale(0.8); }
+      68%, 85% { opacity: 0.92; transform: translate(0,0) scale(1); }
+      92%, 100% { opacity: 0; transform: scale(0.3); }
+    }
+    @keyframes eqPulse {
+      0%, 100% { opacity: 1; transform: scaleY(1); }
+      50% { opacity: 0.45; transform: scaleY(0.55); }
+    }
+    @keyframes hudIn {
+      0%, 2% { opacity: 0; transform: translateY(8px); }
+      10%, 86% { opacity: 1; transform: translateY(0); }
+      92%, 100% { opacity: 0; transform: translateY(4px); }
+    }
+  `;
+
+  const body = [
+    cardFrame(W, H, theme),
+    `<rect x="30" y="26" width="1220" height="192" rx="12" fill="${theme.surface}" stroke="${theme.border}" stroke-width="1"/>`,
+    `<g>${sceneRects.join('')}</g>`,
+    `<g class="sc-hud">`,
+    `<rect x="814" y="42" width="416" height="126" rx="10" fill="${theme.card}" fill-opacity="0.93" stroke="${theme.accent}" stroke-width="1.2"/>`,
+    `<rect x="834" y="57" width="8" height="8" rx="1.8" fill="${theme.accentPeak}"/>`,
+    `<text x="850" y="65" class="mono bold" font-size="11.5" fill="${theme.accentPeak}">${esc(scene.label)}</text>`,
+    `<g>${eqRects.join('')}</g>`,
+    `<line x1="834" y1="138" x2="1210" y2="138" stroke="${theme.border}" stroke-width="1"/>`,
+    `<text x="834" y="156" class="mono" font-size="11.5" fill="${theme.secondary}">${esc(truncateText(scene.track, 48))}</text>`,
+    `</g>`
+  ].join('\n');
+
+  return wrapSvg({
+    width: W,
+    height: H,
+    title: `${scene.label} - Pixel Anime Night Skyline`,
+    css,
+    body
+  });
+}
+
+// ============================================================================
 // CARD 7C: MANIFESTO / QUOTE BANNER (Full width: 1280 x 148)
 // ============================================================================
 async function renderQuoteCard(config, theme) {
@@ -1927,6 +2411,10 @@ function buildReadme(config) {
     `</p>`,
     ``,
     `<p align="center">`,
+    pictureTag('anime-banner', `${config.anime?.title || 'Kaiser Impact'} - Pixel Blue Rose and Anime HUD`, '100%'),
+    `</p>`,
+    ``,
+    `<p align="center">`,
     pictureTag('about', `About ${config.headerName} as a git log graph`, '100%'),
     `</p>`,
     ``,
@@ -1953,6 +2441,10 @@ function buildReadme(config) {
     `</p>`,
     ``,
     `<p align="center">`,
+    pictureTag('anime-quests', `Anime RPG quest log for ${config.headerName}`, '100%'),
+    `</p>`,
+    ``,
+    `<p align="center">`,
     pictureTag('projects-header', 'Selected projects heading', '100%'),
     `</p>`,
     ``,
@@ -1962,6 +2454,10 @@ function buildReadme(config) {
     ``,
     `<p align="center">`,
     projectPair2,
+    `</p>`,
+    ``,
+    `<p align="center">`,
+    pictureTag('anime-scene', `Pixel anime night skyline and lo-fi coding HUD for ${config.headerName}`, '100%'),
     `</p>`,
     ``,
     `<p align="center">`,
@@ -2023,9 +2519,12 @@ async function main() {
     const theme = getTheme(config, mode);
     const cards = [
       ['header', await renderHeaderCard(config, portrait, theme)],
+      ['anime-banner', await renderAnimeBannerCard(config, theme)],
       ['focus', await renderFocusCard(config, theme)],
       ['stack', await renderStackCard(config, theme)],
+      ['anime-quests', await renderAnimeQuestsCard(config, theme)],
       ['projects-header', await renderProjectsHeaderCard(config, theme)],
+      ['anime-scene', await renderAnimeSceneCard(config, theme)],
       ['quote', await renderQuoteCard(config, theme)],
       ['footer', await renderFooterCard(theme)]
     ];
