@@ -6,13 +6,21 @@
 .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
 .bold { font-weight: 700; }
 
-    .lbadge { transform-box: fill-box; transform-origin: center; animation: lPop 10.5s cubic-bezier(.22,1,.36,1) infinite both; animation-delay: 0.28s; }
-    .ltext { animation: lSlide 10.5s ease-out infinite both; animation-delay: 0.46s; }
-    .lsq { transform-box: fill-box; transform-origin: center; animation: lPop 10.5s ease-out infinite both; }
+    .lbadge { transform-box: fill-box; transform-origin: center; animation: lPop 14s cubic-bezier(.22,1,.36,1) infinite both; animation-delay: 0.28s; }
+    .ltext { animation: lSlide 14s ease-out infinite both; animation-delay: 0.46s; }
+    .lsq { transform-box: fill-box; transform-origin: center; }
+    .lsl1{animation:lsL1 14s ease-out infinite both;}@keyframes lsL1{0%,2%{opacity:0;transform:scale(0.35);fill:#0A66C2;}10%,46%{opacity:0.35;transform:scale(1);fill:#0A66C2;}55%,85%{opacity:1;transform:scale(1);fill:#B5DDF7;}92%,100%{opacity:0;transform:scale(0.35);fill:#0A66C2;}}
+.lsl2{animation:lsL2 14s ease-out infinite both;}@keyframes lsL2{0%,2%{opacity:0;transform:scale(0.35);fill:#0A66C2;}10%,46%{opacity:0.58;transform:scale(1);fill:#0A66C2;}55%,85%{opacity:1;transform:scale(1);fill:#5AB7F2;}92%,100%{opacity:0;transform:scale(0.35);fill:#0A66C2;}}
+.lsl3{animation:lsL3 14s ease-out infinite both;}@keyframes lsL3{0%,2%{opacity:0;transform:scale(0.35);fill:#0A66C2;}10%,46%{opacity:0.82;transform:scale(1);fill:#0A66C2;}55%,85%{opacity:1;transform:scale(1);fill:#1278DC;}92%,100%{opacity:0;transform:scale(0.35);fill:#0A66C2;}}
+.lsl4{animation:lsL4 14s ease-out infinite both;}@keyframes lsL4{0%,2%{opacity:0;transform:scale(0.35);fill:#0A66C2;}10%,46%{opacity:1;transform:scale(1);fill:#0A66C2;}55%,85%{opacity:1;transform:scale(1);fill:#073B8C;}92%,100%{opacity:0;transform:scale(0.35);fill:#0A66C2;}}
     .lk0 { animation-delay: 0.53s; }
     .lk1 { animation-delay: 0.63s; }
     .lk2 { animation-delay: 0.73s; }
     .lk3 { animation-delay: 0.83s; }
+    .lic [fill]:not([fill="none"]), path.lic { animation: lFill 14s ease infinite; }
+    .lic [stroke] { animation: lStroke 14s ease infinite; }
+    @keyframes lFill { 0%, 46% { fill: #0A66C2; } 55%, 88% { fill: #1278DC; } 95%, 100% { fill: #0A66C2; } }
+    @keyframes lStroke { 0%, 46% { stroke: #0A66C2; } 55%, 88% { stroke: #1278DC; } 95%, 100% { stroke: #0A66C2; } }
     @keyframes lPop {
       0%, 2% { opacity: 0; transform: scale(0.35); }
       10%, 85% { opacity: 1; transform: scale(1); }
@@ -29,9 +37,9 @@
 <rect x="0.5" y="0.5" width="303" height="101" rx="16" fill="#F5FAFE" stroke="#CBE0F0" stroke-width="1"/>
 <g class="lbadge">
 <rect x="22" y="23" width="56" height="56" rx="12" fill="#EAF3FA" stroke="#CBE0F0" stroke-width="1"/>
-<g transform="translate(37.0,38.0) scale(1.0833)"><rect x="3" y="3" width="18" height="18" rx="3" fill="none" stroke="#1278DC" stroke-width="1.9"/><line x1="8" y1="10.5" x2="8" y2="16.5" stroke="#1278DC" stroke-width="1.9" stroke-linecap="square"/><rect x="7" y="6.8" width="2" height="2" rx="0.4" fill="#1278DC"/><path d="M12 16.5V10.5M12 12.6C12 11 13.1 10.3 14.4 10.3C15.8 10.3 16.5 11.2 16.5 12.8V16.5" fill="none" stroke="#1278DC" stroke-width="1.9" stroke-linecap="square"/></g>
+<g transform="translate(37.0,38.0) scale(1.0833)" class="lic"><rect x="3" y="3" width="18" height="18" rx="3" fill="none" stroke="#0A66C2" stroke-width="1.9"/><line x1="8" y1="10.5" x2="8" y2="16.5" stroke="#0A66C2" stroke-width="1.9" stroke-linecap="square"/><rect x="7" y="6.8" width="2" height="2" rx="0.4" fill="#0A66C2"/><path d="M12 16.5V10.5M12 12.6C12 11 13.1 10.3 14.4 10.3C15.8 10.3 16.5 11.2 16.5 12.8V16.5" fill="none" stroke="#0A66C2" stroke-width="1.9" stroke-linecap="square"/></g>
 </g>
-<rect x="244" y="16" width="7" height="7" rx="1.6" fill="#B5DDF7" class="lsq lk0"/><rect x="254" y="16" width="7" height="7" rx="1.6" fill="#5AB7F2" class="lsq lk1"/><rect x="264" y="16" width="7" height="7" rx="1.6" fill="#1278DC" class="lsq lk2"/><rect x="274" y="16" width="7" height="7" rx="1.6" fill="#073B8C" class="lsq lk3"/>
+<rect x="244" y="16" width="7" height="7" rx="1.6" fill="#0A66C2" class="lsq lsl1 lk0" data-op="0.32"/><rect x="254" y="16" width="7" height="7" rx="1.6" fill="#0A66C2" class="lsq lsl2 lk1" data-op="0.55"/><rect x="264" y="16" width="7" height="7" rx="1.6" fill="#0A66C2" class="lsq lsl3 lk2" data-op="0.8"/><rect x="274" y="16" width="7" height="7" rx="1.6" fill="#0A66C2" class="lsq lsl4 lk3" data-op="1"/>
 <g class="ltext">
 <text x="94" y="48" class="mono bold" font-size="16" fill="#0B1B2E">LinkedIn</text>
 <text x="94" y="70" class="mono" font-size="12" fill="#4E6D8A">in/hngle23</text>

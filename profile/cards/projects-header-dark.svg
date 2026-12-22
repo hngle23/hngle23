@@ -6,27 +6,29 @@
 .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
 .bold { font-weight: 700; }
 
-    .phsq { transform-box: fill-box; transform-origin: center; animation: phPop 11s ease-out infinite both; }
-    .ps0{animation-delay:0.00s;}.ps1{animation-delay:0.07s;}.ps2{animation-delay:0.14s;}.ps3{animation-delay:0.21s;}.ps4{animation-delay:0.28s;}.ps5{animation-delay:0.35s;}.ps6{animation-delay:0.42s;}.ps7{animation-delay:0.49s;}.ps8{animation-delay:0.56s;}.ps9{animation-delay:0.63s;}.ps10{animation-delay:0.70s;}.ps11{animation-delay:0.77s;}
-    @keyframes phPop {
-      0%, 2% { opacity: 0; transform: scale(0.2); }
-      9%, 85% { opacity: 1; transform: scale(1); }
-      92%, 100% { opacity: 0; transform: scale(0.25); }
-    }
-    .ph-title { animation: phText 11s ease-out infinite both; }
+    .phsq { transform-box: fill-box; transform-origin: center; }
+    .phl0{animation:phL0 14s ease-out infinite both;}@keyframes phL0{0%,2%{opacity:0;transform:scale(0.2);fill:#3776AB;}9%,46%{opacity:1;transform:scale(1);fill:#3776AB;}55%,85%{opacity:1;transform:scale(1);fill:#122234;}92%,100%{opacity:0;transform:scale(0.25);fill:#3776AB;}}
+.phl1{animation:phL1 14s ease-out infinite both;}@keyframes phL1{0%,2%{opacity:0;transform:scale(0.2);fill:#E34C26;}9%,46%{opacity:1;transform:scale(1);fill:#E34C26;}55%,85%{opacity:1;transform:scale(1);fill:#0C3C6E;}92%,100%{opacity:0;transform:scale(0.25);fill:#E34C26;}}
+.phl2{animation:phL2 14s ease-out infinite both;}@keyframes phL2{0%,2%{opacity:0;transform:scale(0.2);fill:#EAB308;}9%,46%{opacity:1;transform:scale(1);fill:#EAB308;}55%,85%{opacity:1;transform:scale(1);fill:#1068BD;}92%,100%{opacity:0;transform:scale(0.25);fill:#EAB308;}}
+.phl3{animation:phL3 14s ease-out infinite both;}@keyframes phL3{0%,2%{opacity:0;transform:scale(0.2);fill:#8B5CF6;}9%,46%{opacity:1;transform:scale(1);fill:#8B5CF6;}55%,85%{opacity:1;transform:scale(1);fill:#2BA8F7;}92%,100%{opacity:0;transform:scale(0.25);fill:#8B5CF6;}}
+.phl4{animation:phL4 14s ease-out infinite both;}@keyframes phL4{0%,2%{opacity:0;transform:scale(0.2);fill:#22C55E;}9%,46%{opacity:1;transform:scale(1);fill:#22C55E;}55%,85%{opacity:1;transform:scale(1);fill:#AEE6FF;}92%,100%{opacity:0;transform:scale(0.25);fill:#22C55E;}}
+    .ps0{animation-delay:0.00s;}.ps1{animation-delay:0.07s;}.ps2{animation-delay:0.13s;}.ps3{animation-delay:0.20s;}.ps4{animation-delay:0.26s;}.ps5{animation-delay:0.33s;}.ps6{animation-delay:0.39s;}.ps7{animation-delay:0.46s;}.ps8{animation-delay:0.52s;}.ps9{animation-delay:0.58s;}.ps10{animation-delay:0.65s;}.ps11{animation-delay:0.72s;}
+    .ph-title { animation: phText 14s ease-out infinite both; }
     @keyframes phText {
       0%, 2% { opacity: 0; transform: translateX(-10px); }
       10%, 86% { opacity: 1; transform: translateX(0); }
       92%, 100% { opacity: 0; transform: translateX(4px); }
     }
+    .ph-dot { animation: phDot 14s ease infinite; }
+    @keyframes phDot { 0%, 46% { fill: #EAB308; } 55%, 88% { fill: #2BA8F7; } 95%, 100% { fill: #EAB308; } }
   
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 <rect x="0.5" y="0.5" width="1279" height="83" rx="16" fill="#08111B" stroke="#1B334B" stroke-width="1"/>
 <g class="ph-title">
-<rect x="36" y="34" width="14" height="14" rx="3" fill="#2BA8F7"/>
+<rect x="36" y="34" width="14" height="14" rx="3" fill="#EAB308" class="ph-dot"/>
 <text x="62" y="47" class="mono bold" font-size="18" fill="#F2F8FD">SELECTED PROJECTS</text>
 <text x="272" y="46.5" class="mono" font-size="13" fill="#8AA8C4">// 04 pinned repositories</text>
 </g>
-<rect x="1052" y="35" width="12" height="12" rx="2.5" fill="#122234" class="phsq ps0"/><rect x="1068" y="35" width="12" height="12" rx="2.5" fill="#0C3C6E" class="phsq ps1"/><rect x="1084" y="35" width="12" height="12" rx="2.5" fill="#1068BD" class="phsq ps2"/><rect x="1100" y="35" width="12" height="12" rx="2.5" fill="#2BA8F7" class="phsq ps3"/><rect x="1116" y="35" width="12" height="12" rx="2.5" fill="#AEE6FF" class="phsq ps4"/><rect x="1132" y="35" width="12" height="12" rx="2.5" fill="#122234" class="phsq ps5"/><rect x="1148" y="35" width="12" height="12" rx="2.5" fill="#0C3C6E" class="phsq ps6"/><rect x="1164" y="35" width="12" height="12" rx="2.5" fill="#1068BD" class="phsq ps7"/><rect x="1180" y="35" width="12" height="12" rx="2.5" fill="#2BA8F7" class="phsq ps8"/><rect x="1196" y="35" width="12" height="12" rx="2.5" fill="#AEE6FF" class="phsq ps9"/><rect x="1212" y="35" width="12" height="12" rx="2.5" fill="#122234" class="phsq ps10"/><rect x="1228" y="35" width="12" height="12" rx="2.5" fill="#0C3C6E" class="phsq ps11"/>
+<rect x="1052" y="35" width="12" height="12" rx="2.5" fill="#3776AB" class="phsq phl0 ps0"/><rect x="1068" y="35" width="12" height="12" rx="2.5" fill="#E34C26" class="phsq phl1 ps1"/><rect x="1084" y="35" width="12" height="12" rx="2.5" fill="#EAB308" class="phsq phl2 ps2"/><rect x="1100" y="35" width="12" height="12" rx="2.5" fill="#8B5CF6" class="phsq phl3 ps3"/><rect x="1116" y="35" width="12" height="12" rx="2.5" fill="#22C55E" class="phsq phl4 ps4"/><rect x="1132" y="35" width="12" height="12" rx="2.5" fill="#3776AB" class="phsq phl0 ps5"/><rect x="1148" y="35" width="12" height="12" rx="2.5" fill="#E34C26" class="phsq phl1 ps6"/><rect x="1164" y="35" width="12" height="12" rx="2.5" fill="#EAB308" class="phsq phl2 ps7"/><rect x="1180" y="35" width="12" height="12" rx="2.5" fill="#8B5CF6" class="phsq phl3 ps8"/><rect x="1196" y="35" width="12" height="12" rx="2.5" fill="#22C55E" class="phsq phl4 ps9"/><rect x="1212" y="35" width="12" height="12" rx="2.5" fill="#3776AB" class="phsq phl0 ps10"/><rect x="1228" y="35" width="12" height="12" rx="2.5" fill="#E34C26" class="phsq phl1 ps11"/>
 </svg>

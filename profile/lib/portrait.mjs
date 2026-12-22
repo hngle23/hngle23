@@ -192,6 +192,8 @@ export async function processPortraitGrid(photoPath, size = 40) {
   const pHigh = fgLums[Math.floor(fgLums.length * 0.97)] ?? 255;
   const span = Math.max(1, pHigh - pLow);
 
+  const toHex4 = (v) => Math.max(0, Math.min(15, Math.round(v / 17))).toString(16);
+
   const grid = Array.from({ length: h }, (_, y) =>
     Array.from({ length: w }, (_, x) => {
       const i = y * w + x;
@@ -202,5 +204,16 @@ export async function processPortraitGrid(photoPath, size = 40) {
     })
   );
 
-  return { grid, width: w, height: h };
+  const colorGrid = Array.from({ length: h }, (_, y) =>
+    Array.from({ length: w }, (_, x) => {
+      const i = y * w + x;
+      if (isBg[i]) return null;
+      const r = data[i * 4];
+      const g = data[i * 4 + 1];
+      const b = data[i * 4 + 2];
+      return `#${toHex4(r)}${toHex4(g)}${toHex4(b)}`;
+    })
+  );
+
+  return { grid, colorGrid, width: w, height: h };
 }

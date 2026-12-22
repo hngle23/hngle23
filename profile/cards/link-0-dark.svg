@@ -6,13 +6,21 @@
 .mono { font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace; }
 .bold { font-weight: 700; }
 
-    .lbadge { transform-box: fill-box; transform-origin: center; animation: lPop 10.5s cubic-bezier(.22,1,.36,1) infinite both; animation-delay: 0.00s; }
-    .ltext { animation: lSlide 10.5s ease-out infinite both; animation-delay: 0.18s; }
-    .lsq { transform-box: fill-box; transform-origin: center; animation: lPop 10.5s ease-out infinite both; }
+    .lbadge { transform-box: fill-box; transform-origin: center; animation: lPop 14s cubic-bezier(.22,1,.36,1) infinite both; animation-delay: 0.00s; }
+    .ltext { animation: lSlide 14s ease-out infinite both; animation-delay: 0.18s; }
+    .lsq { transform-box: fill-box; transform-origin: center; }
+    .lsl1{animation:lsL1 14s ease-out infinite both;}@keyframes lsL1{0%,2%{opacity:0;transform:scale(0.35);fill:#10B981;}10%,46%{opacity:0.35;transform:scale(1);fill:#10B981;}55%,85%{opacity:1;transform:scale(1);fill:#0C3C6E;}92%,100%{opacity:0;transform:scale(0.35);fill:#10B981;}}
+.lsl2{animation:lsL2 14s ease-out infinite both;}@keyframes lsL2{0%,2%{opacity:0;transform:scale(0.35);fill:#10B981;}10%,46%{opacity:0.58;transform:scale(1);fill:#10B981;}55%,85%{opacity:1;transform:scale(1);fill:#1068BD;}92%,100%{opacity:0;transform:scale(0.35);fill:#10B981;}}
+.lsl3{animation:lsL3 14s ease-out infinite both;}@keyframes lsL3{0%,2%{opacity:0;transform:scale(0.35);fill:#10B981;}10%,46%{opacity:0.82;transform:scale(1);fill:#10B981;}55%,85%{opacity:1;transform:scale(1);fill:#2BA8F7;}92%,100%{opacity:0;transform:scale(0.35);fill:#10B981;}}
+.lsl4{animation:lsL4 14s ease-out infinite both;}@keyframes lsL4{0%,2%{opacity:0;transform:scale(0.35);fill:#10B981;}10%,46%{opacity:1;transform:scale(1);fill:#10B981;}55%,85%{opacity:1;transform:scale(1);fill:#AEE6FF;}92%,100%{opacity:0;transform:scale(0.35);fill:#10B981;}}
     .lk0 { animation-delay: 0.25s; }
     .lk1 { animation-delay: 0.35s; }
     .lk2 { animation-delay: 0.45s; }
     .lk3 { animation-delay: 0.55s; }
+    .lic [fill]:not([fill="none"]), path.lic { animation: lFill 14s ease infinite; }
+    .lic [stroke] { animation: lStroke 14s ease infinite; }
+    @keyframes lFill { 0%, 46% { fill: #10B981; } 55%, 88% { fill: #2BA8F7; } 95%, 100% { fill: #10B981; } }
+    @keyframes lStroke { 0%, 46% { stroke: #10B981; } 55%, 88% { stroke: #2BA8F7; } 95%, 100% { stroke: #10B981; } }
     @keyframes lPop {
       0%, 2% { opacity: 0; transform: scale(0.35); }
       10%, 85% { opacity: 1; transform: scale(1); }
@@ -29,9 +37,9 @@
 <rect x="0.5" y="0.5" width="303" height="101" rx="16" fill="#08111B" stroke="#1B334B" stroke-width="1"/>
 <g class="lbadge">
 <rect x="22" y="23" width="56" height="56" rx="12" fill="#0E1B2A" stroke="#1B334B" stroke-width="1"/>
-<g transform="translate(37.0,38.0) scale(1.0833)"><circle cx="12" cy="12" r="9" fill="none" stroke="#2BA8F7" stroke-width="1.9"/><path d="M3 12H21M12 3C14.8 5.8 14.8 18.2 12 21M12 3C9.2 5.8 9.2 18.2 12 21" fill="none" stroke="#2BA8F7" stroke-width="1.7"/></g>
+<g transform="translate(37.0,38.0) scale(1.0833)" class="lic"><circle cx="12" cy="12" r="9" fill="none" stroke="#10B981" stroke-width="1.9"/><path d="M3 12H21M12 3C14.8 5.8 14.8 18.2 12 21M12 3C9.2 5.8 9.2 18.2 12 21" fill="none" stroke="#10B981" stroke-width="1.7"/></g>
 </g>
-<rect x="244" y="16" width="7" height="7" rx="1.6" fill="#0C3C6E" class="lsq lk0"/><rect x="254" y="16" width="7" height="7" rx="1.6" fill="#1068BD" class="lsq lk1"/><rect x="264" y="16" width="7" height="7" rx="1.6" fill="#2BA8F7" class="lsq lk2"/><rect x="274" y="16" width="7" height="7" rx="1.6" fill="#AEE6FF" class="lsq lk3"/>
+<rect x="244" y="16" width="7" height="7" rx="1.6" fill="#10B981" class="lsq lsl1 lk0" data-op="0.32"/><rect x="254" y="16" width="7" height="7" rx="1.6" fill="#10B981" class="lsq lsl2 lk1" data-op="0.55"/><rect x="264" y="16" width="7" height="7" rx="1.6" fill="#10B981" class="lsq lsl3 lk2" data-op="0.8"/><rect x="274" y="16" width="7" height="7" rx="1.6" fill="#10B981" class="lsq lsl4 lk3" data-op="1"/>
 <g class="ltext">
 <text x="94" y="48" class="mono bold" font-size="16" fill="#F2F8FD">Website</text>
 <text x="94" y="70" class="mono" font-size="12" fill="#8AA8C4">hngle.carrd.co</text>

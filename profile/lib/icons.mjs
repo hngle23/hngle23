@@ -1,12 +1,23 @@
 import * as simpleIcons from 'simple-icons';
 
-// Build slug -> icon path lookup once
+// Build slug -> { path, hex } lookup once
 const slugMap = new Map();
 for (const value of Object.values(simpleIcons)) {
   if (value && typeof value === 'object' && value.slug && value.path) {
-    slugMap.set(value.slug.toLowerCase(), value.path);
+    slugMap.set(value.slug.toLowerCase(), {
+      path: value.path,
+      hex: value.hex ? `#${value.hex}` : null
+    });
   }
 }
+
+const FALLBACK_BRAND_COLORS = {
+  linkedin: '#0A66C2',
+  email: '#EA4335',
+  mail: '#EA4335',
+  website: '#10B981',
+  default: '#38BDF8'
+};
 
 // Simple crisp geometric line icons (24x24 viewBox) for logos absent from simple-icons
 const FALLBACK_LINE_ICONS = {
@@ -46,20 +57,48 @@ const ALIASES = {
   vscode: 'visualstudiocode'
 };
 
+function relativeLum(hex) {
+  const clean = (hex || '').replace('#', '');
+  if (clean.length !== 6) return 128;
+  const r = parseInt(clean.slice(0, 2), 16);
+  const g = parseInt(clean.slice(2, 4), 16);
+  const b = parseInt(clean.slice(4, 6), 16);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/**
+ * Returns a readable official brand color for the given icon slug in light or dark mode.
+ */
+export function getIconBrandColor(slug, mode = 'dark') {
+  const normalized = (slug || '').toLowerCase().trim();
+  const resolved = ALIASES[normalized] || normalized;
+  const entry = slugMap.get(resolved);
+  const raw = entry?.hex || FALLBACK_BRAND_COLORS[resolved] || FALLBACK_BRAND_COLORS.default;
+  const lum = relativeLum(raw);
+
+  // Keep very dark brand logos (e.g. Next.js, GitHub, Prisma) crisp in dark mode,
+  // and very bright yellow/white logos legible in light mode
+  if (mode === 'dark' && lum < 42) return '#E2E8F0';
+  if (mode === 'light' && lum > 215) return '#C28B00';
+  return raw;
+}
+
 /**
  * Returns an SVG <g> snippet positioned at (x, y) and scaled to `size`x`size`.
+ * Pass `className` to animate fill/stroke colors via CSS keyframes.
  */
-export function renderIconSvg(slug, { x, y, size, color }) {
+export function renderIconSvg(slug, { x, y, size, color, className = '' }) {
   const normalized = (slug || '').toLowerCase().trim();
   const resolved = ALIASES[normalized] || normalized;
   const scale = (size / 24).toFixed(4);
-  const siPath = slugMap.get(resolved);
+  const entry = slugMap.get(resolved);
+  const clsAttr = className ? ` class="${className}"` : '';
 
-  if (siPath) {
-    return `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${scale})"><path d="${siPath}" fill="${color}"/></g>`;
+  if (entry?.path) {
+    return `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${scale})"><path d="${entry.path}" fill="${color}"${clsAttr}/></g>`;
   }
 
   const fallback = FALLBACK_LINE_ICONS[resolved] || FALLBACK_LINE_ICONS.default;
   const colored = fallback.replaceAll('CURRENT', color);
-  return `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${scale})">${colored}</g>`;
+  return `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)}) scale(${scale})"${clsAttr}>${colored}</g>`;
 }
