@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import sharp from 'sharp';
 import { buildEmbeddedFontCss } from './lib/font.mjs';
 import { renderIconSvg } from './lib/icons.mjs';
 import { buildPixelNameMatrix } from './lib/pixel-font.mjs';
@@ -1677,117 +1678,93 @@ async function renderAnimeBannerCard(config, theme) {
 }
 
 // ============================================================================
-// ANIME CARD A2: ANIME UNIVERSE // PIXEL HALL OF FAME (Full width: 1280 x 396)
+// ANIME CARD A2: ANIME UNIVERSE // PIXEL COLLAGE MOSAIC (Full width: 1280 x 630)
 // ============================================================================
-async function renderAnimeUniverseCard(config, theme) {
+async function processCollageMosaic(imagePath, cols = 168, rows = 72) {
+  const { data } = await sharp(imagePath)
+    .modulate({ saturation: 1.18 })
+    .sharpen({ sigma: 1.0 })
+    .resize(cols, rows, { fit: 'cover', kernel: 'lanczos3' })
+    .removeAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+
+  const toHex4 = (v) => Math.max(0, Math.min(15, Math.round(v / 17))).toString(16);
+  const grid = Array.from({ length: rows }, (_, r) =>
+    Array.from({ length: cols }, (_, c) => {
+      const i = (r * cols + c) * 3;
+      return `#${toHex4(data[i])}${toHex4(data[i + 1])}${toHex4(data[i + 2])}`;
+    })
+  );
+  return { grid, cols, rows };
+}
+
+async function renderAnimeUniverseCard(config, collageMosaic, theme) {
   const W = 1280;
-  const H = 396;
-  const duration = 12.5;
-  const items = (config.anime?.universe || []).slice(0, 8);
-  const cols = 4;
-  const tileW = 288;
-  const tileH = 144;
-  const gap = 16;
-  const startX = 40;
-  const startY = 66;
+  const H = 630;
+  const duration = 13.5;
+  const meta = config.anime?.collage || {};
 
-  const tilesSvg = [];
-  const delayRules = [];
+  const { grid, cols, rows } = collageMosaic;
+  const step = 7.12; // 168 * 7.12 = 1196.2, 72 * 7.12 = 512.6
+  const originX = 42;
+  const originY = 72;
 
-  items.forEach((item, idx) => {
-    const r = Math.floor(idx / cols);
-    const c = idx % cols;
-    const x = startX + c * (tileW + gap);
-    const y = startY + r * (tileH + gap);
-    const delay = (0.1 + idx * 0.14).toFixed(2);
-    delayRules.push(`.au${idx}{animation-delay:${delay}s;}`);
+  // Group pixels into 18 diagonal wave layers inside a scaled coordinate space (integer x/y keeps SVG compact)
+  const waveCount = 18;
+  const waves = Array.from({ length: waveCount }, () => []);
+  const maxDiag = cols + rows - 2;
 
-    const sprite = ANIME_SPRITES[item.sprite] || ANIME_SPRITES.bluelock;
-    const sq = 5.6;
-    const step = 6.8; // 15*6.8 - 1.2 = 100.8, 13*6.8 - 1.2 = 87.2
-    const boxX = x + 14;
-    const boxY = y + 18;
-    const boxW = 114;
-    const boxH = 108;
-    const sOriginX = boxX + (boxW - (15 * step - 1.2)) / 2;
-    const sOriginY = boxY + (boxH - (13 * step - 1.2)) / 2;
-
-    const spriteRects = [];
-    for (let sr = 0; sr < sprite.length; sr++) {
-      for (let sc = 0; sc < sprite[sr].length; sc++) {
-        const ch = sprite[sr][sc];
-        const sx = (sOriginX + sc * step).toFixed(1);
-        const sy = (sOriginY + sr * step).toFixed(1);
-        if (ch === '.') {
-          spriteRects.push(
-            `<rect x="${sx}" y="${sy}" width="${sq}" height="${sq}" rx="1.2" fill="${theme.squares[0]}" opacity="0.32"/>`
-          );
-        } else {
-          const lvl = Number(ch);
-          spriteRects.push(
-            `<rect x="${sx}" y="${sy}" width="${sq}" height="${sq}" rx="1.2" fill="${theme.squares[lvl]}"/>`
-          );
-        }
-      }
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const wIdx = Math.min(waveCount - 1, Math.floor(((r + c) / maxDiag) * waveCount));
+      waves[wIdx].push(`<use href="#p" x="${c}" y="${r}" fill="${grid[r][c]}"/>`);
     }
+  }
 
-    // Mini 4-square accent bar under subtitle
-    const miniBars = [1, 2, 3, 4]
-      .map(
-        (lvl, k) =>
-          `<rect x="${x + 142 + k * 14}" y="${y + 104}" width="10" height="6" rx="1.6" fill="${theme.squares[lvl]}"/>`
-      )
-      .join('');
+  const waveGroups = waves
+    .map((cells, i) => `<g class="mw mw${i}">${cells.join('')}</g>`)
+    .join('\n');
 
-    const subLines = wrapLines(item.sub || '', 18, 2);
-    const subSvg = subLines
-      .map(
-        (line, li) =>
-          `<text x="${x + 142}" y="${y + 68 + li * 16}" class="mono" font-size="11" fill="${theme.secondary}">${esc(line)}</text>`
-      )
-      .join('');
-
-    const titleSize = (item.name || '').length > 12 ? 12.5 : 14;
-
-    tilesSvg.push(
-      `<g class="autile au${idx}">`,
-      `<rect x="${x}" y="${y}" width="${tileW}" height="${tileH}" rx="12" fill="${theme.surface}" stroke="${theme.border}" stroke-width="1"/>`,
-      `<rect x="${boxX}" y="${boxY}" width="${boxW}" height="${boxH}" rx="9" fill="${theme.card}" stroke="${theme.border}" stroke-width="1"/>`,
-      `<g>${spriteRects.join('')}</g>`,
-      `<text x="${x + 142}" y="${y + 44}" class="mono bold" font-size="${titleSize}" fill="${theme.text}">${esc(truncateText(item.name, 15))}</text>`,
-      subSvg,
-      miniBars,
-      `<text x="${x + tileW - 14}" y="${y + 111}" text-anchor="end" class="mono bold" font-size="10" fill="${theme.secondary}">#${String(idx + 1).padStart(2, '0')}</text>`,
-      `</g>`
-    );
-  });
+  const delayRules = Array.from(
+    { length: waveCount },
+    (_, i) => `.mw${i}{animation-delay:${(i * 0.08).toFixed(2)}s;}`
+  ).join('');
 
   const css = `
-    .autile {
-      transform-box: fill-box;
-      transform-origin: center;
-      animation: auPop ${duration}s cubic-bezier(.22,1,.36,1) infinite both;
+    .mw {
+      animation: mosaicWave ${duration}s cubic-bezier(.22,1,.36,1) infinite both;
     }
-    ${delayRules.join('')}
-    @keyframes auPop {
-      0%, 1% { opacity: 0; transform: scale(0.86) translateY(8px); }
-      8%, 85% { opacity: 1; transform: scale(1) translateY(0); }
-      92%, 100% { opacity: 0; transform: scale(0.9) translateY(4px); }
+    ${delayRules}
+    @keyframes mosaicWave {
+      0%, 1% { opacity: 0; transform: translateY(1.2px); }
+      8%, 85% { opacity: 1; transform: translateY(0); }
+      92%, 100% { opacity: 0; transform: translateY(0.6px); }
     }
   `;
 
+  const caption = truncateText(
+    meta.caption || 'NARUTO · DEMON SLAYER · BLEACH · DORAEMON · POKEMON · HxH · BLUE LOCK · OPM · DRAGON BALL · AOT · JJK · ONE PIECE · DEATH NOTE · MHA · HAIKYUU!! · CONAN',
+    165
+  );
+
   const body = [
+    `<defs><rect id="p" width="0.88" height="0.88" rx="0.18"/></defs>`,
     cardFrame(W, H, theme),
-    `<rect x="40" y="28" width="10" height="10" rx="2" fill="${theme.accent}"/>`,
-    `<text x="60" y="37.5" class="mono bold" font-size="14" fill="${theme.text}">ANIME UNIVERSE // PIXEL HALL OF FAME</text>`,
-    `<text x="${W - 40}" y="37.5" text-anchor="end" class="mono" font-size="12" fill="${theme.secondary}">${String(items.length).padStart(2, '0')} LEGENDS</text>`,
-    tilesSvg.join('\n')
+    `<rect x="34" y="28" width="10" height="10" rx="2" fill="${theme.accent}"/>`,
+    `<text x="52" y="37.5" class="mono bold" font-size="14" fill="${theme.text}">${esc(meta.title || 'ANIME UNIVERSE // PIXEL COLLAGE')}</text>`,
+    `<text x="${W - 34}" y="37.5" text-anchor="end" class="mono" font-size="11.5" fill="${theme.secondary}">${esc(meta.badge || `${cols}x${rows} PIXELS`)}</text>`,
+    `<rect x="32" y="62" width="1216" height="532" rx="12" fill="${theme.surface}" stroke="${theme.border}" stroke-width="1"/>`,
+    `<g transform="translate(${originX},${originY}) scale(${step})">`,
+    waveGroups,
+    `</g>`,
+    `<text x="${W / 2}" y="614" text-anchor="middle" class="mono" font-size="9.5" fill="${theme.secondary}">${esc(caption)}</text>`
   ].join('\n');
 
   return wrapSvg({
     width: W,
     height: H,
-    title: `Anime Universe - ${items.map((i) => i.name).join(', ')}`,
+    title: meta.title || 'Anime Universe Pixel Collage',
     css,
     body
   });
@@ -2628,6 +2605,9 @@ async function main() {
   const photoPath = await resolvePortraitPath(config);
   const portrait = await processPortraitGrid(photoPath, 40);
 
+  const collagePath = path.resolve(ROOT, config.anime?.collage?.image || 'profile/anime-collage.jpg');
+  const collageMosaic = await processCollageMosaic(collagePath, 168, 72);
+
   await fs.mkdir(CARDS_DIR, { recursive: true });
 
   if (!data) {
@@ -2642,7 +2622,7 @@ async function main() {
     const cards = [
       ['header', await renderHeaderCard(config, portrait, theme)],
       ['anime-banner', await renderAnimeBannerCard(config, theme)],
-      ['anime-universe', await renderAnimeUniverseCard(config, theme)],
+      ['anime-universe', await renderAnimeUniverseCard(config, collageMosaic, theme)],
       ['focus', await renderFocusCard(config, theme)],
       ['stack', await renderStackCard(config, theme)],
       ['anime-quests', await renderAnimeQuestsCard(config, theme)],
