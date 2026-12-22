@@ -1,8 +1,10 @@
 {
   "username": "hngle23",
   "headerName": "HNGLE",
+  "headerGhostName": "HNGLE23",
   "role": "Developer, Researcher & Security Enthusiast",
   "location": "Vietnam",
+  "useGithubAvatar": true,
   "photo": "profile/avatar.jpg",
   "about": [
     {

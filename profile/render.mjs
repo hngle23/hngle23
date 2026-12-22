@@ -13,6 +13,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const CONFIG_PATH = path.join(__dirname, 'config.json');
 const DATA_PATH = path.join(__dirname, 'data', 'github.json');
+const LIVE_AVATAR_PATH = path.join(__dirname, 'data', 'avatar.img');
 const CARDS_DIR = path.join(__dirname, 'cards');
 const README_PATH = path.join(ROOT, 'README.md');
 
@@ -200,7 +201,7 @@ function cardFrame(width, height, theme) {
 async function renderHeaderCard(config, portrait, theme) {
   const W = 1280;
   const H = 420;
-  const duration = 13;
+  const duration = 13.5;
 
   // Left: 40x40 portrait grid of rounded squares
   const pSize = 7;
@@ -223,7 +224,7 @@ async function renderHeaderCard(config, portrait, theme) {
     }
   }
 
-  // Right: 5x7 pixel name on 49x11 contribution square grid
+  // Right: 5x7 pixel name + ghost secondary word inside chaotic contribution scatter (49x11 grid)
   const gridCols = 49;
   const gridRows = 11;
   const sq = 13;
@@ -232,15 +233,18 @@ async function renderHeaderCard(config, portrait, theme) {
   const gOriginX = 432;
   const gOriginY = 82;
 
-  const { matrix, colOffset, nameEndCol, nameWidth } = buildPixelNameMatrix(
+  const { matrix, colOffset, nameWidth } = buildPixelNameMatrix(
     config.headerName,
     gridCols,
     gridRows
   );
 
-  const seedBase = hashSeed(`${config.username}|${config.headerName}`);
-  const bgCells = [];
-  const nameCells = [];
+  const ghostRaw = (config.headerGhostName || config.username || 'KAISER').trim();
+  const ghostBuilt = buildPixelNameMatrix(ghostRaw, gridCols, gridRows);
+  const ghostMatrix = ghostBuilt.matrix;
+
+  const seedBase = hashSeed(`${config.username}|${config.headerName}|${ghostRaw}`);
+  const gridCells = [];
   const nameClipRects = [];
 
   for (let r = 0; r < gridRows; r++) {
@@ -248,48 +252,123 @@ async function renderHeaderCard(config, portrait, theme) {
       const x = gOriginX + c * step;
       const y = gOriginY + r * step;
       const randVal = ((seedBase + r * 73 + c * 137 + r * c * 31) >>> 0) % 100;
-      const randLvl = randVal < 46 ? 0 : randVal < 72 ? 1 : randVal < 90 ? 2 : 3;
+      const randLvl = randVal < 40 ? 0 : randVal < 68 ? 1 : randVal < 88 ? 2 : 3;
+      const chaosLvl = randVal < 52 ? 0 : randVal < 82 ? 1 : 2;
+      const wave = Math.min(11, Math.floor(((r + c) / (gridCols + gridRows - 2)) * 11));
 
-      if (matrix[r][c]) {
+      const inMain = matrix[r][c];
+      const inGhost = ghostMatrix[r][c];
+
+      if (inMain) {
         const colIdx = Math.max(0, c - colOffset);
         const colBucket = Math.min(23, Math.floor((colIdx / Math.max(1, nameWidth - 1)) * 23));
-        nameCells.push(
-          `<rect x="${x}" y="${y}" width="${sq}" height="${sq}" rx="2.8" fill="${theme.squares[4]}" class="nc nc${colBucket}"/>`
+        // If this cell is also part of the ghost word, keep it softly lit in Act 2; otherwise dissolve into chaotic scatter
+        const roleCls = inGhost ? 'nc-both' : `nc-only-${chaosLvl}`;
+        gridCells.push(
+          `<rect x="${x}" y="${y}" width="${sq}" height="${sq}" rx="2.8" fill="${theme.squares[4]}" class="nc ${roleCls} nc${colBucket}"/>`
         );
         nameClipRects.push(
           `<rect x="${x}" y="${y}" width="${sq}" height="${sq}" rx="2.8"/>`
         );
+      } else if (inGhost) {
+        // Ghost word cell: chaotic in Act 1, then glows legibly inside the scattered chaos in Act 2
+        const gCol = Math.max(0, c - ghostBuilt.colOffset);
+        const gBucket = Math.min(11, Math.floor((gCol / Math.max(1, ghostBuilt.nameWidth - 1)) * 11));
+        gridCells.push(
+          `<rect x="${x}" y="${y}" width="${sq}" height="${sq}" rx="2.8" fill="${theme.squares[1]}" class="gh ghl${randLvl} gw${gBucket}"/>`
+        );
       } else {
-        // Resting state is clean subtle empty square so the name stands out;
-        // during initial random phase, cells with randLvl > 0 flash as a live contribution graph
-        const cls = randLvl > 0 ? `bgc bgl${randLvl}` : 'bgc bgl0';
-        const wave = Math.min(11, Math.floor(((r + c) / (gridCols + gridRows - 2)) * 11));
-        bgCells.push(
-          `<rect x="${x}" y="${y}" width="${sq}" height="${sq}" rx="2.8" fill="${theme.squares[0]}" class="${cls} bgw${wave}"/>`
+        // Chaotic background cell: stays subtly scattered instead of flat empty so the grid keeps its contribution-graph texture
+        const restFill = chaosLvl === 0 ? theme.squares[0] : theme.squares[1];
+        gridCells.push(
+          `<rect x="${x}" y="${y}" width="${sq}" height="${sq}" rx="2.8" fill="${restFill}" class="bgc bg${randLvl}_${chaosLvl} bgw${wave}"/>`
         );
       }
     }
   }
 
-  // Portrait wave delays (0s..1.15s)
+  // Portrait wave delays (0s..1.05s)
   const pwRules = Array.from({ length: 20 }, (_, i) => {
-    const d = (i * 0.055).toFixed(3);
+    const d = (i * 0.052).toFixed(3);
     return `.pw${i}{animation-delay:${d}s;}`;
   }).join('');
 
-  // Background grid wave delays (0s..0.55s)
+  // Background grid wave delays (0s..0.48s)
   const bgwRules = Array.from({ length: 12 }, (_, i) => {
-    const d = (i * 0.045).toFixed(3);
+    const d = (i * 0.04).toFixed(3);
     return `.bgw${i}{animation-delay:${d}s;}`;
   }).join('');
 
-  // Name column light-up delays (left-to-right sweep across columns)
+  // Ghost word left-to-right ripple delays
+  const gwRules = Array.from({ length: 12 }, (_, i) => {
+    const d = (i * 0.045).toFixed(3);
+    return `.gw${i}{animation-delay:${d}s;}`;
+  }).join('');
+
+  // Main name column light-up delays (left-to-right sweep across columns)
   const ncRules = Array.from({ length: 24 }, (_, i) => {
-    const d = (i * 0.042).toFixed(3);
+    const d = (i * 0.036).toFixed(3);
     return `.nc${i}{animation-delay:${d}s;}`;
   }).join('');
 
-  const sheenColor = theme.mode === 'light' ? '#FFFFFF' : '#FFFFFF';
+  // Generate background scatter keyframes cleanly across (randLvl 0..3 x chaosLvl 0..2)
+  const bgKeyframes = [];
+  for (let rl = 0; rl <= 3; rl++) {
+    for (let cl = 0; cl <= 2; cl++) {
+      const act1Color = cl === 0 ? theme.squares[0] : theme.squares[1];
+      const act2Color = theme.squares[cl];
+      const act2Op = cl === 2 ? '0.62' : cl === 1 ? '0.82' : '0.92';
+      bgKeyframes.push(`
+        .bg${rl}_${cl} { animation: bgK${rl}_${cl} ${duration}s ease infinite both; }
+        @keyframes bgK${rl}_${cl} {
+          0% { opacity: 0; transform: scale(0.3); fill: ${theme.squares[rl]}; }
+          4%, 11% { opacity: 1; transform: scale(1); fill: ${theme.squares[rl]}; }
+          18%, 50% { opacity: ${cl === 0 ? '0.95' : '0.68'}; transform: scale(1); fill: ${act1Color}; }
+          58%, 85% { opacity: ${act2Op}; transform: scale(1); fill: ${act2Color}; }
+          92%, 100% { opacity: 0; transform: scale(0.35); fill: ${theme.squares[0]}; }
+        }
+      `);
+    }
+  }
+
+  // Ghost word cell keyframes (starts chaotic -> softens while HNGLE shines -> emerges softly in Act 2 inside the chaos!)
+  const ghostKeyframes = [];
+  const ghostLitColor = theme.squares[3];
+  for (let rl = 0; rl <= 3; rl++) {
+    const act1Color = rl >= 2 ? theme.squares[1] : theme.squares[0];
+    ghostKeyframes.push(`
+      .ghl${rl} { animation: ghK${rl} ${duration}s ease infinite both; }
+      @keyframes ghK${rl} {
+        0% { opacity: 0; transform: scale(0.3); fill: ${theme.squares[rl]}; }
+        4%, 11% { opacity: 1; transform: scale(1); fill: ${theme.squares[rl]}; }
+        18%, 50% { opacity: 0.72; transform: scale(1); fill: ${act1Color}; }
+        58% { opacity: 0.94; transform: scale(1.06); fill: ${ghostLitColor}; }
+        62%, 85% { opacity: 0.88; transform: scale(1); fill: ${ghostLitColor}; }
+        92%, 100% { opacity: 0; transform: scale(0.35); fill: ${theme.squares[0]}; }
+      }
+    `);
+  }
+
+  // Main name cells: either also in ghost word (stay softly lit in Act 2) or dissolve into chaotic scatter
+  const ncOnlyKeyframes = [0, 1, 2]
+    .map((cl) => {
+      const act2Color = theme.squares[cl];
+      const act2Op = cl === 2 ? '0.62' : cl === 1 ? '0.82' : '0.92';
+      return `
+        .nc-only-${cl} { animation: ncOnly${cl} ${duration}s cubic-bezier(.22,1,.36,1) infinite both; }
+        @keyframes ncOnly${cl} {
+          0% { opacity: 0; transform: scale(0.35); fill: ${theme.squares[1]}; }
+          4%, 10% { opacity: 1; transform: scale(1); fill: ${theme.squares[2]}; }
+          14% { opacity: 1; transform: scale(1.14); fill: ${theme.squares[4]}; }
+          18%, 50% { opacity: 1; transform: scale(1); fill: ${theme.squares[4]}; }
+          58%, 85% { opacity: ${act2Op}; transform: scale(1); fill: ${act2Color}; }
+          92%, 100% { opacity: 0; transform: scale(0.35); fill: ${theme.squares[0]}; }
+        }
+      `;
+    })
+    .join('\n');
+
+  const sheenColor = '#FFFFFF';
   const roleLines = wrapLines(config.role, 66, 2);
   const roleY = roleLines.length === 1 ? 318 : 304;
 
@@ -302,7 +381,6 @@ async function renderHeaderCard(config, portrait, theme) {
 
   const locY = roleLines.length === 1 ? 356 : 362;
 
-  // Mini legend squares top-right of the pixel grid
   const legendSquares = theme.squares
     .map(
       (col, idx) =>
@@ -319,68 +397,44 @@ async function renderHeaderCard(config, portrait, theme) {
     ${pwRules}
     @keyframes portraitPop {
       0%, 1% { opacity: 0; transform: scale(0.25); }
-      6%, 85% { opacity: 1; transform: scale(1); }
-      91%, 100% { opacity: 0; transform: scale(0.35); }
+      6%, 86% { opacity: 1; transform: scale(1); }
+      92%, 100% { opacity: 0; transform: scale(0.35); }
     }
 
-    .bgc { transform-box: fill-box; transform-origin: center; }
-    .bgl0 { animation: bgEmpty ${duration}s ease infinite both; }
-    .bgl1 { animation: bgRand1 ${duration}s ease infinite both; }
-    .bgl2 { animation: bgRand2 ${duration}s ease infinite both; }
-    .bgl3 { animation: bgRand3 ${duration}s ease infinite both; }
-    ${bgwRules}
-    @keyframes bgEmpty {
-      0% { opacity: 0; transform: scale(0.3); }
-      4%, 87% { opacity: 1; transform: scale(1); }
-      93%, 100% { opacity: 0; transform: scale(0.4); }
-    }
-    @keyframes bgRand1 {
-      0% { opacity: 0; transform: scale(0.3); fill: ${theme.squares[1]}; }
-      4%, 13% { opacity: 1; transform: scale(1); fill: ${theme.squares[1]}; }
-      20%, 87% { opacity: 1; transform: scale(1); fill: ${theme.squares[0]}; }
-      93%, 100% { opacity: 0; transform: scale(0.4); fill: ${theme.squares[0]}; }
-    }
-    @keyframes bgRand2 {
-      0% { opacity: 0; transform: scale(0.3); fill: ${theme.squares[2]}; }
-      4%, 13% { opacity: 1; transform: scale(1); fill: ${theme.squares[2]}; }
-      20%, 87% { opacity: 1; transform: scale(1); fill: ${theme.squares[0]}; }
-      93%, 100% { opacity: 0; transform: scale(0.4); fill: ${theme.squares[0]}; }
-    }
-    @keyframes bgRand3 {
-      0% { opacity: 0; transform: scale(0.3); fill: ${theme.squares[3]}; }
-      4%, 13% { opacity: 1; transform: scale(1); fill: ${theme.squares[3]}; }
-      20%, 87% { opacity: 1; transform: scale(1); fill: ${theme.squares[0]}; }
-      93%, 100% { opacity: 0; transform: scale(0.4); fill: ${theme.squares[0]}; }
-    }
+    .bgc, .gh, .nc { transform-box: fill-box; transform-origin: center; }
+    ${bgKeyframes.join('\n')}
+    ${ghostKeyframes.join('\n')}
+    ${ncOnlyKeyframes}
 
-    .nc { transform-box: fill-box; transform-origin: center; animation: nameLight ${duration}s cubic-bezier(.22,1,.36,1) infinite both; }
-    ${ncRules}
-    @keyframes nameLight {
+    .nc-both { animation: ncBoth ${duration}s cubic-bezier(.22,1,.36,1) infinite both; }
+    @keyframes ncBoth {
       0% { opacity: 0; transform: scale(0.35); fill: ${theme.squares[1]}; }
-      4%, 11% { opacity: 1; transform: scale(1); fill: ${theme.squares[2]}; }
-      15% { opacity: 1; transform: scale(1.16); fill: ${theme.squares[4]}; }
-      19%, 86% { opacity: 1; transform: scale(1); fill: ${theme.squares[4]}; }
+      4%, 10% { opacity: 1; transform: scale(1); fill: ${theme.squares[2]}; }
+      14% { opacity: 1; transform: scale(1.14); fill: ${theme.squares[4]}; }
+      18%, 50% { opacity: 1; transform: scale(1); fill: ${theme.squares[4]}; }
+      58%, 85% { opacity: 0.88; transform: scale(1); fill: ${ghostLitColor}; }
       92%, 100% { opacity: 0; transform: scale(0.35); fill: ${theme.squares[0]}; }
     }
 
+    ${bgwRules}
+    ${gwRules}
+    ${ncRules}
+
     .sheen { opacity: 0; animation: lightSweep ${duration}s ease-in-out infinite; }
     @keyframes lightSweep {
-      0%, 26% { opacity: 0; transform: translateX(-220px); }
-      30% { opacity: 0.72; }
-      40% { opacity: 0.72; }
-      44% { opacity: 0; transform: translateX(${gridRightX - gOriginX + 180}px); }
-      45%, 64% { opacity: 0; transform: translateX(-220px); }
-      68% { opacity: 0.45; }
-      78% { opacity: 0; transform: translateX(${gridRightX - gOriginX + 180}px); }
+      0%, 24% { opacity: 0; transform: translateX(-220px); }
+      28% { opacity: 0.72; }
+      38% { opacity: 0.72; }
+      42% { opacity: 0; transform: translateX(${gridRightX - gOriginX + 180}px); }
       100% { opacity: 0; transform: translateX(${gridRightX - gOriginX + 180}px); }
     }
 
     .meta-line { animation: metaIn ${duration}s ease-out infinite both; }
-    .m1 { animation-delay: 0.65s; }
-    .m2 { animation-delay: 0.9s; }
+    .m1 { animation-delay: 0.6s; }
+    .m2 { animation-delay: 0.85s; }
     @keyframes metaIn {
-      0%, 8% { opacity: 0; transform: translateY(8px); }
-      16%, 86% { opacity: 1; transform: translateY(0); }
+      0%, 7% { opacity: 0; transform: translateY(8px); }
+      15%, 86% { opacity: 1; transform: translateY(0); }
       92%, 100% { opacity: 0; transform: translateY(4px); }
     }
   `;
@@ -407,15 +461,13 @@ async function renderHeaderCard(config, portrait, theme) {
     `<text x="1200" y="53" class="mono" font-size="10.5" fill="${theme.secondary}">More</text>`,
     // Contribution name grid frame
     `<rect x="422" y="72" width="802" height="193" rx="10" fill="${theme.surface}" stroke="${theme.border}" stroke-width="1"/>`,
-    `<g>${bgCells.join('')}</g>`,
-    `<g>${nameCells.join('')}</g>`,
+    `<g>${gridCells.join('')}</g>`,
     `<g clip-path="url(#${clipId})">`,
     `<rect x="${gOriginX}" y="${gOriginY - 12}" width="170" height="${gridRows * step + 24}" fill="url(#${sheenGradId})" class="sheen"/>`,
     `</g>`,
     // Role & location
     roleSvg,
     `<g class="meta-line m2">`,
-    // Minimal square location pin icon
     `<rect x="432" y="${locY - 12}" width="12" height="12" rx="2.5" fill="none" stroke="${theme.accent}" stroke-width="1.6"/>`,
     `<rect x="436" y="${locY - 8}" width="4" height="4" rx="0.8" fill="${theme.accent}"/>`,
     `<text x="452" y="${locY - 1}" class="mono" font-size="14" fill="${theme.secondary}">${esc(config.location)}</text>`,
@@ -1939,11 +1991,23 @@ async function loadGithubData() {
   }
 }
 
+async function resolvePortraitPath(config) {
+  if (config.useGithubAvatar !== false) {
+    try {
+      await fs.access(LIVE_AVATAR_PATH);
+      return LIVE_AVATAR_PATH;
+    } catch {
+      // Fall back to local photo when live avatar hasn't been fetched in this run
+    }
+  }
+  return path.resolve(ROOT, config.photo || 'profile/avatar.jpg');
+}
+
 async function main() {
   const config = JSON.parse(await fs.readFile(CONFIG_PATH, 'utf8'));
   const data = await loadGithubData();
 
-  const photoPath = path.resolve(ROOT, config.photo || 'profile/avatar.jpg');
+  const photoPath = await resolvePortraitPath(config);
   const portrait = await processPortraitGrid(photoPath, 40);
 
   await fs.mkdir(CARDS_DIR, { recursive: true });

@@ -6,6 +6,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const CONFIG_PATH = path.join(__dirname, 'config.json');
 const DATA_DIR = path.join(__dirname, 'data');
 const OUTPUT_PATH = path.join(DATA_DIR, 'github.json');
+const AVATAR_OUTPUT_PATH = path.join(DATA_DIR, 'avatar.img');
 const GRAPHQL_URL = 'https://api.github.com/graphql';
 
 async function graphql(token, query, variables) {
@@ -35,6 +36,7 @@ const OVERVIEW_QUERY = `
   query ProfileOverview($login: String!) {
     user(login: $login) {
       login
+      avatarUrl(size: 512)
       followers {
         totalCount
       }
@@ -220,6 +222,7 @@ async function main() {
   const payload = {
     fetchedAt: new Date().toISOString(),
     username: user.login,
+    avatarUrl: user.avatarUrl || null,
     stats: {
       commits,
       prs: user.pullRequests?.totalCount ?? contrib.totalPullRequestContributions ?? 0,
@@ -237,6 +240,23 @@ async function main() {
   };
 
   await fs.mkdir(DATA_DIR, { recursive: true });
+
+  // Download latest GitHub avatar so header portrait auto-updates whenever avatar changes
+  if (config.useGithubAvatar !== false && user.avatarUrl) {
+    try {
+      const avatarRes = await fetch(user.avatarUrl, {
+        headers: { 'User-Agent': 'github-profile-readme-cards' }
+      });
+      if (avatarRes.ok) {
+        const avatarBuf = Buffer.from(await avatarRes.arrayBuffer());
+        await fs.writeFile(AVATAR_OUTPUT_PATH, avatarBuf);
+        console.log(`Synced live GitHub avatar (${avatarBuf.length} bytes) -> ${path.relative(process.cwd(), AVATAR_OUTPUT_PATH)}`);
+      }
+    } catch (err) {
+      console.warn(`Warning: could not download GitHub avatar (${err.message}); falling back to config.photo.`);
+    }
+  }
+
   await fs.writeFile(OUTPUT_PATH, `${JSON.stringify(payload, null, 2)}\n`, 'utf8');
   console.log(
     `Saved live GitHub data for @${user.login}: ${payload.calendar.totalContributions} contributions (${contrib.restrictedContributionsCount || 0} private), ${payload.stats.repos} repos (${privateRepoCount} private) -> ${path.relative(process.cwd(), OUTPUT_PATH)}`

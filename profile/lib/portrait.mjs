@@ -31,13 +31,11 @@ export async function processPortraitGrid(photoPath, size = 40) {
   const isBg = new Uint8Array(total);
   const queue = [];
 
-  // Sample the 4 corners to identify plain/masked background color
-  const corners = [
-    getPixel(0, 0),
-    getPixel(w - 1, 0),
-    getPixel(0, h - 1),
-    getPixel(w - 1, h - 1)
-  ];
+  // Sample the TOP corners to identify plain/sky/masked background
+  // (avoid bottom corners since portraits typically have shoulders/collars at the bottom)
+  const topCorners = [getPixel(0, 0), getPixel(w - 1, 0)];
+  const allCorners = [...topCorners, getPixel(0, h - 1), getPixel(w - 1, h - 1)];
+  const topIsNearBlack = topCorners.every((c) => c[0] + c[1] + c[2] < 28);
 
   // Mark transparent pixels as background
   for (let y = 0; y < h; y++) {
@@ -49,14 +47,19 @@ export async function processPortraitGrid(photoPath, size = 40) {
     }
   }
 
-  // BFS flood-fill from border matching corner tones
+  // BFS flood-fill from top & upper-side borders matching the top background color
   const visited = new Uint8Array(total);
+  const matchesTopBg = (p) => {
+    // Protect dark hair/outlines/suits unless the top background itself is near-black (circular mask)
+    if (!topIsNearBlack && p[0] + p[1] + p[2] < 32) return false;
+    return topCorners.some((c) => colorDist(p, c) < 42);
+  };
+
   const trySeed = (x, y) => {
     const pos = y * w + x;
     if (visited[pos]) return;
     const p = getPixel(x, y);
-    const matchesCorner = corners.some((c) => colorDist(p, c) < 42);
-    if (matchesCorner) {
+    if (matchesTopBg(p)) {
       visited[pos] = 1;
       isBg[pos] = 1;
       queue.push([x, y, p]);
@@ -65,9 +68,10 @@ export async function processPortraitGrid(photoPath, size = 40) {
 
   for (let x = 0; x < w; x++) {
     trySeed(x, 0);
-    trySeed(x, h - 1);
+    if (topIsNearBlack) trySeed(x, h - 1);
   }
-  for (let y = 0; y < h; y++) {
+  const sideLimit = topIsNearBlack ? h : Math.floor(h * 0.72);
+  for (let y = 0; y < sideLimit; y++) {
     trySeed(0, y);
     trySeed(w - 1, y);
   }
@@ -89,7 +93,8 @@ export async function processPortraitGrid(photoPath, size = 40) {
       const npos = ny * w + nx;
       if (visited[npos]) continue;
       const np = getPixel(nx, ny);
-      if (colorDist(np, seedColor) < 48 || corners.some((c) => colorDist(np, c) < 36)) {
+      if (!topIsNearBlack && np[0] + np[1] + np[2] < 32) continue;
+      if (colorDist(np, seedColor) < 46 || matchesTopBg(np)) {
         visited[npos] = 1;
         isBg[npos] = 1;
         queue.push([nx, ny, seedColor]);
@@ -97,9 +102,9 @@ export async function processPortraitGrid(photoPath, size = 40) {
     }
   }
 
-  // Handle circular-cropped avatars (dark outer mask + pure white inner backdrop)
-  const darkCornerCount = corners.filter((c) => c[0] + c[1] + c[2] < 45).length;
-  if (darkCornerCount >= 3) {
+  // Handle circular-cropped avatars (dark outer mask on all 4 corners + pure white inner backdrop)
+  const darkCornerCount = allCorners.filter((c) => c[0] + c[1] + c[2] < 28).length;
+  if (darkCornerCount === 4) {
     // Clean anti-aliased 1px rim right along the circular avatar mask edge
     const cxCenter = (w - 1) / 2;
     const cyCenter = (h - 1) / 2;
