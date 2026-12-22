@@ -6,20 +6,20 @@
   "photo": "profile/avatar.jpg",
   "about": [
     {
-      "message": "feat: building AI-powered tools, security solutions & web apps",
+      "message": "feat: build animated Kaiser SVG cards for @hngle23 profile",
       "date": "today"
     },
     {
-      "message": "chore: researching reverse engineering, API hooking & protocols",
-      "date": "this week"
+      "message": "feat: add preview mode and LED configuration tools",
+      "date": "Nov 2026"
     },
     {
-      "message": "release: shipped multi-model AI chatbot & helmet detection AI",
-      "date": "last month"
+      "message": "refactor: restructure frontend-app-tinh-gia-tien architecture",
+      "date": "Nov 2026"
     },
     {
-      "message": "init: breaking technical barriers across Windows, Linux, mobile & web",
-      "date": "2024"
+      "message": "style: update social links and contact page on profile-web",
+      "date": "Oct 2025"
     }
   ],
   "focus": [
@@ -76,32 +76,32 @@
   ],
   "projects": [
     {
-      "name": "chatbots-web",
-      "url": "https://github.com/hngle23/chatbots-web",
-      "description": "Multi-model AI chatbot platform with support for 500+ AI models.",
-      "language": "PHP",
-      "tags": ["ai", "chatbot", "web"]
-    },
-    {
-      "name": "helmet-detection",
-      "url": "https://github.com/hngle23/helmet-detection",
-      "description": "Real-time helmet detection computer vision system for safety monitoring.",
+      "name": "frontend-app-tinh-gia-tien",
+      "url": "https://github.com/hngle23/frontend-app-tinh-gia-tien",
+      "description": "Pricing calculator app with preview mode and LED configuration tools.",
       "language": "Python",
-      "tags": ["yolo", "opencv", "ai"]
+      "tags": ["python", "pricing", "led-tools"]
     },
     {
       "name": "profile-web",
       "url": "https://github.com/hngle23/profile-web",
-      "description": "Modern responsive personal portfolio and showcase website.",
-      "language": "JavaScript",
+      "description": "Modern responsive personal portfolio, social links, and contact website.",
+      "language": "HTML",
       "tags": ["html5", "css3", "portfolio"]
     },
     {
-      "name": "photo_booth",
-      "url": "https://github.com/hngle23/photo_booth",
-      "description": "Interactive photobooth web app currently in active development.",
+      "name": "hngle23",
+      "url": "https://github.com/hngle23/hngle23",
+      "description": "Animated GitHub profile README renderer with contribution-grid SVG cards.",
       "language": "JavaScript",
-      "tags": ["camera", "web", "wip"]
+      "tags": ["svg", "nodejs", "github-actions"]
+    },
+    {
+      "name": "chatbots-web",
+      "url": "https://github.com/hngle23?tab=repositories",
+      "description": "Multi-model AI chatbot & computer vision research repositories.",
+      "language": "Python",
+      "tags": ["ai", "security", "research"]
     }
   ],
   "links": [

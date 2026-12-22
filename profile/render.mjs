@@ -447,9 +447,10 @@ async function renderHeaderCard(config, portrait, theme) {
 // ============================================================================
 // CARD 2: ABOUT - git log --graph (1280 x dynamic)
 // ============================================================================
-async function renderAboutCard(config, theme) {
+async function renderAboutCard(config, data, theme) {
   const W = 1280;
-  const commits = (config.about || []).slice(0, 6);
+  const useLiveCommits = !data.isSample && Array.isArray(data.recentCommits) && data.recentCommits.length > 0;
+  const commits = (useLiveCommits ? data.recentCommits : config.about || []).slice(0, 5);
   const rowH = 50;
   const startY = 104;
   const H = Math.max(260, startY + commits.length * rowH + 22);
@@ -465,10 +466,13 @@ async function renderAboutCard(config, theme) {
 
   commits.forEach((item, idx) => {
     const y = startY + idx * rowH;
-    const hash = shortHash(`${item.message}|${item.date}|${idx}`);
+    const hash = item.hash || shortHash(`${item.message}|${item.date}|${idx}`);
     const isHead = idx === 0;
-    const msgMaxChars = isHead ? 60 : 78;
+    const msgMaxChars = isHead ? 72 : 86;
     const msg = truncateText(item.message, msgMaxChars);
+    const displayDate = /^\d{4}-\d{2}-\d{2}$/.test(item.date || '')
+      ? formatShortDate(item.date, true)
+      : item.date;
     const delay = (0.2 + idx * 0.34).toFixed(2);
     delayRules.push(`.cm${idx}{animation-delay:${delay}s;}`);
 
@@ -488,10 +492,10 @@ async function renderAboutCard(config, theme) {
     rowsSvg.push(
       `<g class="commit-row cm${idx}">`,
       nodeSvg,
-      `<text x="84" y="${y + 4.5}" class="mono bold" font-size="13.5" fill="${theme.accent}">${hash}</text>`,
+      `<text x="84" y="${y + 4.5}" class="mono bold" font-size="13.5" fill="${theme.accent}">${esc(hash)}</text>`,
       refBadge,
       `<text x="${msgX}" y="${y + 4.5}" class="mono" font-size="14" fill="${theme.text}">${esc(msg)}</text>`,
-      `<text x="${W - 40}" y="${y + 4.5}" text-anchor="end" class="mono" font-size="12.5" fill="${theme.secondary}">${esc(item.date)}</text>`,
+      `<text x="${W - 40}" y="${y + 4.5}" text-anchor="end" class="mono" font-size="12.5" fill="${theme.secondary}">${esc(displayDate)}</text>`,
       `</g>`
     );
   });
@@ -1058,14 +1062,18 @@ async function renderStreakCard(data, theme) {
 
   let lastMonth = -1;
   let lastLabelX = -999;
+  const firstWeekMonth = Number((weeks[0]?.contributionDays?.[0]?.date || '').slice(5, 7)) - 1;
+  const thirdWeekMonth = Number((weeks[2]?.contributionDays?.[0]?.date || '').slice(5, 7)) - 1;
+  const skipPartialLeadingMonth = firstWeekMonth !== thirdWeekMonth;
+
   weeks.forEach((week, wIdx) => {
     const x = gx + wIdx * step;
     const firstDay = week.contributionDays?.[0];
     if (firstDay) {
       const m = Number(firstDay.date.slice(5, 7)) - 1;
       if (m !== lastMonth) {
-        // Avoid crowding adjacent month labels on partial leading weeks (e.g. "Dec Jan")
-        if (x - lastLabelX >= 42 && wIdx < weeks.length - 1) {
+        const isSkippedLead = wIdx === 0 && skipPartialLeadingMonth;
+        if (!isSkippedLead && x - lastLabelX >= 36 && wIdx < weeks.length - 1) {
           monthLabels.push(
             `<text x="${x}" y="${gy - 14}" class="mono" font-size="11" fill="${theme.secondary}">${MONTHS[m]}</text>`
           );
@@ -1122,13 +1130,13 @@ async function renderStreakCard(data, theme) {
     },
     {
       title: 'CURRENT STREAK',
-      value: `${metrics.currentStreak.count} days`,
+      value: `${metrics.currentStreak.count} ${metrics.currentStreak.count === 1 ? 'day' : 'days'}`,
       sub: formatDateRange(metrics.currentStreak.startDate, metrics.currentStreak.endDate),
       highlight: false
     },
     {
       title: 'LONGEST STREAK',
-      value: `${metrics.longestStreak.count} days`,
+      value: `${metrics.longestStreak.count} ${metrics.longestStreak.count === 1 ? 'day' : 'days'}`,
       sub: formatDateRange(metrics.longestStreak.startDate, metrics.longestStreak.endDate),
       highlight: true
     }
@@ -1964,7 +1972,7 @@ async function main() {
     const theme = getTheme(config, mode);
     const cards = [
       ['header', await renderHeaderCard(config, portrait, theme)],
-      ['about', await renderAboutCard(config, theme)],
+      ['about', await renderAboutCard(config, data, theme)],
       ['focus', await renderFocusCard(config, theme)],
       ['stack', await renderStackCard(config, theme)],
       ['stats', await renderStatsCard(data, theme)],

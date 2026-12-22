@@ -47,6 +47,33 @@ const OVERVIEW_QUERY = `
       issues {
         totalCount
       }
+      recentRepos: repositories(
+        ownerAffiliations: OWNER
+        isFork: false
+        privacy: PUBLIC
+        first: 10
+        orderBy: { field: PUSHED_AT, direction: DESC }
+      ) {
+        nodes {
+          name
+          defaultBranchRef {
+            target {
+              ... on Commit {
+                history(first: 10) {
+                  nodes {
+                    abbreviatedOid
+                    messageHeadline
+                    committedDate
+                    author {
+                      name
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
       contributionsCollection {
         totalCommitContributions
         restrictedContributionsCount
@@ -162,6 +189,32 @@ async function main() {
   const commits =
     (contrib.totalCommitContributions || 0) + (contrib.restrictedContributionsCount || 0);
 
+  // Collect real recent human commits across public repositories (skipping automated bot updates)
+  const rawCommits = [];
+  for (const repo of user.recentRepos?.nodes || []) {
+    const nodes = repo.defaultBranchRef?.target?.history?.nodes || [];
+    for (const c of nodes) {
+      const authorName = (c.author?.name || '').toLowerCase();
+      const headline = (c.messageHeadline || '').trim();
+      if (!headline) continue;
+      if (authorName.includes('[bot]') || headline.startsWith('chore(profile):')) continue;
+      rawCommits.push({
+        hash: c.abbreviatedOid,
+        repo: repo.name,
+        message: `${repo.name}: ${headline}`,
+        date: (c.committedDate || '').slice(0, 10),
+        committedDate: c.committedDate || ''
+      });
+    }
+  }
+  rawCommits.sort((a, b) => b.committedDate.localeCompare(a.committedDate));
+  const recentCommits = rawCommits.slice(0, 5).map(({ hash, repo, message, date }) => ({
+    hash,
+    repo,
+    message,
+    date
+  }));
+
   const payload = {
     fetchedAt: new Date().toISOString(),
     username: user.login,
@@ -174,6 +227,7 @@ async function main() {
       followers: user.followers?.totalCount ?? 0
     },
     languages,
+    recentCommits,
     calendar: {
       totalContributions: contrib.contributionCalendar.totalContributions,
       weeks: contrib.contributionCalendar.weeks

@@ -75,35 +75,35 @@
 </p>
 
 <p align="center">
-<a href="https://github.com/hngle23/chatbots-web">
+<a href="https://github.com/hngle23/frontend-app-tinh-gia-tien">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/project-0-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="./profile/cards/project-0-light.svg">
-  <img alt="chatbots-web: Multi-model AI chatbot platform with support for 500+ AI models." src="./profile/cards/project-0-light.svg" width="49%">
+  <img alt="frontend-app-tinh-gia-tien: Pricing calculator app with preview mode and LED configuration tools." src="./profile/cards/project-0-light.svg" width="49%">
 </picture>
 </a>
-<a href="https://github.com/hngle23/helmet-detection">
+<a href="https://github.com/hngle23/profile-web">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/project-1-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="./profile/cards/project-1-light.svg">
-  <img alt="helmet-detection: Real-time helmet detection computer vision system for safety monitoring." src="./profile/cards/project-1-light.svg" width="49%">
+  <img alt="profile-web: Modern responsive personal portfolio, social links, and contact website." src="./profile/cards/project-1-light.svg" width="49%">
 </picture>
 </a>
 </p>
 
 <p align="center">
-<a href="https://github.com/hngle23/profile-web">
+<a href="https://github.com/hngle23/hngle23">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/project-2-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="./profile/cards/project-2-light.svg">
-  <img alt="profile-web: Modern responsive personal portfolio and showcase website." src="./profile/cards/project-2-light.svg" width="49%">
+  <img alt="hngle23: Animated GitHub profile README renderer with contribution-grid SVG cards." src="./profile/cards/project-2-light.svg" width="49%">
 </picture>
 </a>
-<a href="https://github.com/hngle23/photo_booth">
+<a href="https://github.com/hngle23?tab=repositories">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/project-3-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="./profile/cards/project-3-light.svg">
-  <img alt="photo_booth: Interactive photobooth web app currently in active development." src="./profile/cards/project-3-light.svg" width="49%">
+  <img alt="chatbots-web: Multi-model AI chatbot &amp; computer vision research repositories." src="./profile/cards/project-3-light.svg" width="49%">
 </picture>
 </a>
 </p>
