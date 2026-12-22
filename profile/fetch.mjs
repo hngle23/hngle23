@@ -58,6 +58,7 @@ const OVERVIEW_QUERY = `
             contributionDays {
               date
               contributionCount
+              contributionLevel
               weekday
             }
           }

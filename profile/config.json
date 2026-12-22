@@ -22,6 +22,40 @@
       "date": "2024"
     }
   ],
+  "focus": [
+    {
+      "title": "SECURITY & RE",
+      "subtitle": "System internals",
+      "items": [
+        "Reverse engineering & patching",
+        "API hooking & payload editing",
+        "Protocol, DRM & anti-cheat"
+      ]
+    },
+    {
+      "title": "AI & VISION",
+      "subtitle": "Applied models",
+      "items": [
+        "Multi-model LLM platforms",
+        "Real-time YOLO & OpenCV",
+        "TensorFlow inference pipelines"
+      ]
+    },
+    {
+      "title": "CROSS-PLATFORM",
+      "subtitle": "End-to-end builds",
+      "items": [
+        "Windows, Linux, iOS & Android",
+        "Next.js, Node.js, Python, C++",
+        "Docker, cloud & automation"
+      ]
+    }
+  ],
+  "quote": {
+    "prompt": "hngle@research:~$ cat motto.txt",
+    "text": "\"Every system has a way in, every puzzle has a solution.\"",
+    "status": "OPEN TO COLLAB"
+  },
   "stack": [
     { "name": "Python", "icon": "python" },
     { "name": "JavaScript", "icon": "javascript" },

@@ -18,6 +18,14 @@
 
 <p align="center">
 <picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/focus-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./profile/cards/focus-light.svg">
+  <img alt="Focus areas and engineering domains for HNGLE" src="./profile/cards/focus-light.svg" width="100%">
+</picture>
+</p>
+
+<p align="center">
+<picture>
   <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/stack-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="./profile/cards/stack-light.svg">
   <img alt="Tech stack: Python, JavaScript, TypeScript, C++, React, Next.js, Node.js, Tailwind, PostgreSQL, MongoDB, TensorFlow, OpenCV, Wireshark, Burp Suite, Docker, Linux" src="./profile/cards/stack-light.svg" width="100%">
@@ -42,6 +50,19 @@
   <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/streak-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="./profile/cards/streak-light.svg">
   <img alt="GitHub contribution calendar and streak for @hngle23" src="./profile/cards/streak-light.svg" width="100%">
+</picture>
+</p>
+
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/rhythm-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./profile/cards/rhythm-light.svg">
+  <img alt="Weekly coding rhythm for @hngle23" src="./profile/cards/rhythm-light.svg" width="49%">
+</picture>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/momentum-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./profile/cards/momentum-light.svg">
+  <img alt="Monthly contribution momentum for @hngle23" src="./profile/cards/momentum-light.svg" width="49%">
 </picture>
 </p>
 
@@ -85,6 +106,14 @@
   <img alt="photo_booth: Interactive photobooth web app currently in active development." src="./profile/cards/project-3-light.svg" width="49%">
 </picture>
 </a>
+</p>
+
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/quote-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./profile/cards/quote-light.svg">
+  <img alt="Manifesto quote by HNGLE" src="./profile/cards/quote-light.svg" width="100%">
+</picture>
 </p>
 
 <p align="center">

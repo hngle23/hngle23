@@ -31,12 +31,17 @@ function buildReadmeStackHtml(config, mode) {
       <div class="gh-body">
         <div class="row">${img('header', `${config.headerName} header`, '100%')}</div>
         <div class="row">${img('about', 'About git log', '100%')}</div>
+        <div class="row">${img('focus', 'Focus and domains', '100%')}</div>
         <div class="row">${img('stack', 'Tech stack', '100%')}</div>
         <div class="row pair">
           ${img('stats', 'GitHub stats', '49%')}
           ${img('languages', 'Top languages', '49%')}
         </div>
         <div class="row">${img('streak', 'Contribution streak', '100%')}</div>
+        <div class="row pair">
+          ${img('rhythm', 'Weekly rhythm', '49%')}
+          ${img('momentum', 'Monthly momentum', '49%')}
+        </div>
         <div class="row">${img('projects-header', 'Selected projects', '100%')}</div>
         <div class="row pair">
           ${projects
@@ -56,6 +61,7 @@ function buildReadmeStackHtml(config, mode) {
             )
             .join('')}
         </div>
+        <div class="row">${img('quote', 'Manifesto quote', '100%')}</div>
         <div class="row links-row">
           ${links
             .map(

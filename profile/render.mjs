@@ -879,8 +879,161 @@ async function renderLanguagesCard(data, theme) {
 }
 
 // ============================================================================
+// CARD 2B: FOCUS & DOMAINS (Full width: 1280 x 258)
+// ============================================================================
+async function renderFocusCard(config, theme) {
+  const W = 1280;
+  const H = 258;
+  const duration = 12;
+  const domains = (config.focus || []).slice(0, 3);
+  if (domains.length === 0) {
+    return renderFooterCard(theme);
+  }
+
+  const padX = 40;
+  const gap = 20;
+  const cardW = Math.floor((W - padX * 2 - gap * (domains.length - 1)) / domains.length);
+  const cardH = 166;
+  const cardY = 64;
+
+  // Distinct 6x3 pixel-square matrix motifs per domain
+  const motifs = [
+    [
+      [1, 0, 3, 2, 0, 4],
+      [0, 2, 4, 3, 1, 0],
+      [2, 3, 1, 4, 2, 1]
+    ],
+    [
+      [2, 0, 4, 0, 2, 0],
+      [4, 3, 2, 4, 3, 1],
+      [2, 0, 4, 0, 2, 0]
+    ],
+    [
+      [0, 1, 2, 3, 4, 3],
+      [1, 2, 3, 4, 3, 2],
+      [2, 3, 4, 3, 2, 1]
+    ]
+  ];
+
+  const panelsSvg = [];
+  const delayRules = [];
+
+  domains.forEach((dom, idx) => {
+    const x = padX + idx * (cardW + gap);
+    const delay = (0.15 + idx * 0.25).toFixed(2);
+    delayRules.push(`.fp${idx}{animation-delay:${delay}s;}`);
+
+    const motif = motifs[idx % motifs.length];
+    const mOriginX = x + cardW - 18 - 6 * 10;
+    const mOriginY = cardY + 18;
+    const matrixRects = [];
+    for (let r = 0; r < 3; r++) {
+      for (let c = 0; c < 6; c++) {
+        const lvl = motif[r][c];
+        const mx = mOriginX + c * 10;
+        const my = mOriginY + r * 10;
+        const b = (idx * 6 + r * 2 + c) % 12;
+        matrixRects.push(
+          `<rect x="${mx}" y="${my}" width="7.5" height="7.5" rx="1.8" fill="${theme.squares[lvl]}" class="fmsq fm${b}"/>`
+        );
+      }
+    }
+
+    const itemsSvg = (dom.items || [])
+      .slice(0, 3)
+      .map((item, j) => {
+        const iy = cardY + 92 + j * 24;
+        return [
+          `<rect x="${x + 20}" y="${iy - 8}" width="6" height="6" rx="1.4" fill="${theme.squares[2 + (j % 3)]}"/>`,
+          `<text x="${x + 34}" y="${iy - 1}" class="mono" font-size="12.5" fill="${theme.text}">${esc(truncateText(item, 36))}</text>`
+        ].join('');
+      })
+      .join('');
+
+    panelsSvg.push(
+      `<g class="fpanel fp${idx}">`,
+      `<rect x="${x}" y="${cardY}" width="${cardW}" height="${cardH}" rx="12" fill="${theme.surface}" stroke="${theme.border}" stroke-width="1"/>`,
+      `<rect x="${x}" y="${cardY + 18}" width="4" height="32" rx="2" fill="${theme.accent}"/>`,
+      `<text x="${x + 20}" y="${cardY + 34}" class="mono bold" font-size="15" fill="${theme.text}">${esc(dom.title)}</text>`,
+      `<text x="${x + 20}" y="${cardY + 52}" class="mono" font-size="11.5" fill="${theme.secondary}">${esc(dom.subtitle || '')}</text>`,
+      matrixRects.join(''),
+      `<line x1="${x + 20}" y1="${cardY + 68}" x2="${x + cardW - 20}" y2="${cardY + 68}" stroke="${theme.border}" stroke-width="1"/>`,
+      itemsSvg,
+      `</g>`
+    );
+  });
+
+  for (let b = 0; b < 12; b++) {
+    delayRules.push(`.fm${b}{animation-delay:${(0.35 + b * 0.08).toFixed(2)}s;}`);
+  }
+
+  const css = `
+    .fpanel { animation: fpIn ${duration}s cubic-bezier(.22,1,.36,1) infinite both; }
+    .fmsq { transform-box: fill-box; transform-origin: center; animation: fmPop ${duration}s ease-out infinite both; }
+    ${delayRules.join('')}
+    @keyframes fpIn {
+      0%, 2% { opacity: 0; transform: translateY(10px); }
+      10%, 86% { opacity: 1; transform: translateY(0); }
+      92%, 100% { opacity: 0; transform: translateY(5px); }
+    }
+    @keyframes fmPop {
+      0%, 2% { opacity: 0; transform: scale(0.25); }
+      8%, 85% { opacity: 1; transform: scale(1); }
+      92%, 100% { opacity: 0; transform: scale(0.25); }
+    }
+  `;
+
+  const body = [
+    cardFrame(W, H, theme),
+    `<rect x="40" y="28" width="10" height="10" rx="2" fill="${theme.accent}"/>`,
+    `<text x="60" y="37.5" class="mono bold" font-size="14" fill="${theme.text}">FOCUS &amp; DOMAINS</text>`,
+    `<text x="${W - 40}" y="37.5" text-anchor="end" class="mono" font-size="12" fill="${theme.secondary}">RESEARCH · BUILD · SHIP</text>`,
+    panelsSvg.join('\n')
+  ].join('\n');
+
+  return wrapSvg({
+    width: W,
+    height: H,
+    title: `Focus and Domains - ${domains.map((d) => d.title).join(', ')}`,
+    css,
+    body
+  });
+}
+
+// ============================================================================
 // CARD 6: STREAK (Full width: 1280 x 316)
 // ============================================================================
+const GH_LEVEL_MAP = {
+  NONE: 0,
+  FIRST_QUARTILE: 1,
+  SECOND_QUARTILE: 2,
+  THIRD_QUARTILE: 3,
+  FOURTH_QUARTILE: 4
+};
+
+function buildDayLevelResolver(days) {
+  const nonZero = days
+    .map((d) => d.contributionCount || 0)
+    .filter((c) => c > 0)
+    .sort((a, b) => a - b);
+
+  const q1 = nonZero[Math.floor(nonZero.length * 0.25)] ?? 1;
+  const q2 = nonZero[Math.floor(nonZero.length * 0.5)] ?? 2;
+  const q3 = nonZero[Math.floor(nonZero.length * 0.75)] ?? 4;
+
+  return (day) => {
+    const count = day.contributionCount || 0;
+    if (count <= 0) return 0;
+    if (day.contributionLevel && GH_LEVEL_MAP[day.contributionLevel] !== undefined) {
+      return GH_LEVEL_MAP[day.contributionLevel];
+    }
+    if (count <= q1) return 1;
+    if (count <= q2) return 2;
+    if (count <= q3) return 3;
+    return 4;
+  };
+}
+
 async function renderStreakCard(data, theme) {
   const W = 1280;
   const H = 316;
@@ -890,20 +1043,7 @@ async function renderStreakCard(data, theme) {
   const weeks = (data.calendar.weeks || []).slice(-53);
   const longestDates = metrics.longestStreak.dates;
   const longestIndexMap = new Map(longestDates.map((d, i) => [d, i]));
-
-  const maxCount = Math.max(
-    4,
-    ...metrics.days.map((d) => d.contributionCount || 0)
-  );
-
-  const countToLevel = (count) => {
-    if (!count || count <= 0) return 0;
-    const ratio = count / maxCount;
-    if (ratio <= 0.25) return 1;
-    if (ratio <= 0.52) return 2;
-    if (ratio <= 0.78) return 3;
-    return 4;
-  };
+  const dayToLevel = buildDayLevelResolver(metrics.days);
 
   const sq = 12;
   const gap = 3;
@@ -917,15 +1057,20 @@ async function renderStreakCard(data, theme) {
   const delayRules = [];
 
   let lastMonth = -1;
+  let lastLabelX = -999;
   weeks.forEach((week, wIdx) => {
     const x = gx + wIdx * step;
     const firstDay = week.contributionDays?.[0];
     if (firstDay) {
       const m = Number(firstDay.date.slice(5, 7)) - 1;
-      if (m !== lastMonth && wIdx < weeks.length - 1) {
-        monthLabels.push(
-          `<text x="${x}" y="${gy - 14}" class="mono" font-size="11" fill="${theme.secondary}">${MONTHS[m]}</text>`
-        );
+      if (m !== lastMonth) {
+        // Avoid crowding adjacent month labels on partial leading weeks (e.g. "Dec Jan")
+        if (x - lastLabelX >= 42 && wIdx < weeks.length - 1) {
+          monthLabels.push(
+            `<text x="${x}" y="${gy - 14}" class="mono" font-size="11" fill="${theme.secondary}">${MONTHS[m]}</text>`
+          );
+          lastLabelX = x;
+        }
         lastMonth = m;
       }
     }
@@ -935,7 +1080,7 @@ async function renderStreakCard(data, theme) {
     (week.contributionDays || []).forEach((day, dIdx) => {
       const row = typeof day.weekday === 'number' ? day.weekday : dIdx;
       const y = gy + row * step;
-      const lvl = countToLevel(day.contributionCount);
+      const lvl = dayToLevel(day);
       baseRects.push(
         `<rect x="${x}" y="${y}" width="${sq}" height="${sq}" rx="2.5" fill="${theme.squares[lvl]}" class="yr yr${waveBucket}"/>`
       );
@@ -943,8 +1088,12 @@ async function renderStreakCard(data, theme) {
       if (longestIndexMap.has(day.date)) {
         const sIdx = longestIndexMap.get(day.date);
         const sBucket = Math.min(31, sIdx);
+        // Exact 12x12 geometry (zero overlap!) with a crisp inset center pixel so the streak reads cleanly
         streakRects.push(
-          `<rect x="${x - 1}" y="${y - 1}" width="${sq + 2}" height="${sq + 2}" rx="3" fill="${theme.accentPeak}" stroke="${theme.text}" stroke-width="1.4" class="stday sd${sBucket}"/>`
+          `<g class="stday sd${sBucket}">`,
+          `<rect x="${x}" y="${y}" width="${sq}" height="${sq}" rx="2.5" fill="${theme.accentPeak}"/>`,
+          `<rect x="${x + 3.5}" y="${y + 3.5}" width="5" height="5" rx="1.2" fill="${theme.card}" opacity="0.72"/>`,
+          `</g>`
         );
       }
     });
@@ -1028,10 +1177,10 @@ async function renderStreakCard(data, theme) {
       animation: streakDay ${duration}s cubic-bezier(.22,1,.36,1) infinite both;
     }
     @keyframes streakDay {
-      0%, 1% { opacity: 0; transform: scale(0.3); }
-      4% { opacity: 1; transform: scale(1.22); }
+      0%, 1% { opacity: 0; transform: scale(0.35); }
+      4% { opacity: 1; transform: scale(1.08); }
       7%, 85% { opacity: 1; transform: scale(1); }
-      91%, 100% { opacity: 0; transform: scale(0.3); }
+      91%, 100% { opacity: 0; transform: scale(0.35); }
     }
     .stat-panel { animation: panelIn ${duration}s ease-out infinite both; }
     .sp0 { animation-delay: 0.45s; }
@@ -1062,8 +1211,9 @@ async function renderStreakCard(data, theme) {
     `<text x="68" y="242" class="mono" font-size="11" fill="${theme.secondary}">Less</text>`,
     legendSquares,
     `<text x="194" y="242" class="mono" font-size="11" fill="${theme.secondary}">More</text>`,
-    `<rect x="266" y="231" width="14" height="14" rx="3" fill="${theme.accentPeak}" stroke="${theme.text}" stroke-width="1.4"/>`,
-    `<text x="288" y="242" class="mono" font-size="11" fill="${theme.secondary}">Longest streak (${metrics.longestStreak.count} days)</text>`,
+    `<rect x="266" y="232" width="12" height="12" rx="2.5" fill="${theme.accentPeak}"/>`,
+    `<rect x="269.5" y="235.5" width="5" height="5" rx="1.2" fill="${theme.card}" opacity="0.72"/>`,
+    `<text x="286" y="242" class="mono" font-size="11" fill="${theme.secondary}">Longest streak (${metrics.longestStreak.count} days)</text>`,
     panelsSvg
   ].join('\n');
 
@@ -1071,6 +1221,326 @@ async function renderStreakCard(data, theme) {
     width: W,
     height: H,
     title: `Contribution Streak - ${metrics.totalContributions} total, ${metrics.currentStreak.count} day current, ${metrics.longestStreak.count} day longest`,
+    css,
+    body
+  });
+}
+
+// ============================================================================
+// CARD 6B: WEEKLY RHYTHM (Half width: 630 x 304)
+// ============================================================================
+async function renderRhythmCard(data, theme) {
+  const W = 630;
+  const H = 304;
+  const duration = 12;
+
+  const dayOrder = [
+    { label: 'Mon', wd: 1 },
+    { label: 'Tue', wd: 2 },
+    { label: 'Wed', wd: 3 },
+    { label: 'Thu', wd: 4 },
+    { label: 'Fri', wd: 5 },
+    { label: 'Sat', wd: 6 },
+    { label: 'Sun', wd: 0 }
+  ];
+
+  const totals = Array(7).fill(0);
+  for (const week of data.calendar?.weeks || []) {
+    for (const day of week.contributionDays || []) {
+      const wd = typeof day.weekday === 'number' ? day.weekday : new Date(`${day.date}T00:00:00Z`).getUTCDay();
+      totals[wd] += day.contributionCount || 0;
+    }
+  }
+
+  const rows = dayOrder.map((d) => ({ label: d.label, count: totals[d.wd] }));
+  const totalAll = rows.reduce((s, r) => s + r.count, 0);
+  const maxDay = Math.max(1, ...rows.map((r) => r.count));
+  const peakRow = rows.reduce((best, r) => (r.count > best.count ? r : best), rows[0]);
+
+  const maxCells = 20;
+  const sq = 14;
+  const gap = 4;
+  const step = sq + gap; // 18 -> 20*18 - 4 = 356
+  const startX = 92;
+  const startY = 82;
+  const rowStep = 29;
+
+  const rowsSvg = [];
+  const delayRules = [];
+
+  rows.forEach((row, rIdx) => {
+    const y = startY + rIdx * rowStep;
+    const isPeak = row.count === peakRow.count && row.count > 0;
+    const filled =
+      row.count <= 0 ? 0 : Math.max(1, Math.min(maxCells, Math.round((row.count / maxDay) * maxCells)));
+    const pct = totalAll > 0 ? Math.round((row.count / totalAll) * 100) : 0;
+
+    rowsSvg.push(
+      `<text x="36" y="${y + 11.5}" class="mono ${isPeak ? 'bold' : ''}" font-size="12.5" fill="${isPeak ? theme.accentPeak : theme.secondary}">${row.label}</text>`
+    );
+
+    for (let c = 0; c < maxCells; c++) {
+      const x = startX + c * step;
+      rowsSvg.push(
+        `<rect x="${x}" y="${y}" width="${sq}" height="${sq}" rx="3" fill="${theme.squares[0]}" opacity="0.5"/>`
+      );
+      if (c < filled) {
+        const shadeIdx = isPeak
+          ? Math.min(4, 2 + Math.floor((c / Math.max(1, maxCells - 1)) * 2.5))
+          : Math.min(3, 1 + Math.floor((c / Math.max(1, maxCells - 1)) * 2.5));
+        const bucket = Math.min(19, Math.floor((rIdx * 2 + c) * 0.75));
+        rowsSvg.push(
+          `<rect x="${x}" y="${y}" width="${sq}" height="${sq}" rx="3" fill="${theme.squares[shadeIdx]}" class="rhsq rh${bucket}"/>`
+        );
+      }
+    }
+
+    rowsSvg.push(
+      `<text x="${W - 34}" y="${y + 11.5}" text-anchor="end" class="mono ${isPeak ? 'bold' : ''}" font-size="12" fill="${isPeak ? theme.text : theme.secondary}">${formatNumber(row.count)} (${pct}%)</text>`
+    );
+  });
+
+  for (let b = 0; b < 20; b++) {
+    delayRules.push(`.rh${b}{animation-delay:${(b * 0.08).toFixed(2)}s;}`);
+  }
+
+  const css = `
+    .rhsq {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: rhPop ${duration}s cubic-bezier(.22,1,.36,1) infinite both;
+    }
+    ${delayRules.join('')}
+    @keyframes rhPop {
+      0%, 1% { opacity: 0; transform: scale(0.2); }
+      7%, 85% { opacity: 1; transform: scale(1); }
+      92%, 100% { opacity: 0; transform: scale(0.25); }
+    }
+  `;
+
+  const body = [
+    cardFrame(W, H, theme),
+    `<rect x="30" y="28" width="10" height="10" rx="2" fill="${theme.accent}"/>`,
+    `<text x="48" y="37.5" class="mono bold" font-size="14" fill="${theme.text}">WEEKLY RHYTHM</text>`,
+    data.isSample
+      ? sampleBadgeSvg(W - 28, 22, theme)
+      : `<text x="${W - 30}" y="37.5" text-anchor="end" class="mono" font-size="11.5" fill="${theme.secondary}">Peak: ${peakRow.label} (${formatNumber(peakRow.count)})</text>`,
+    `<line x1="30" y1="56" x2="${W - 30}" y2="56" stroke="${theme.border}" stroke-width="1"/>`,
+    rowsSvg.join('\n')
+  ].join('\n');
+
+  return wrapSvg({
+    width: W,
+    height: H,
+    title: `Weekly Coding Rhythm - Peak ${peakRow.label} with ${peakRow.count} contributions`,
+    css,
+    body
+  });
+}
+
+// ============================================================================
+// CARD 6C: MONTHLY MOMENTUM (Half width: 630 x 304)
+// ============================================================================
+async function renderMomentumCard(data, theme) {
+  const W = 630;
+  const H = 304;
+  const duration = 12;
+
+  const monthMap = new Map();
+  for (const week of data.calendar?.weeks || []) {
+    for (const day of week.contributionDays || []) {
+      const ym = day.date.slice(0, 7);
+      monthMap.set(ym, (monthMap.get(ym) || 0) + (day.contributionCount || 0));
+    }
+  }
+
+  const sorted = Array.from(monthMap.entries())
+    .sort((a, b) => a[0].localeCompare(b[0]))
+    .slice(-12)
+    .map(([ym, count]) => ({
+      ym,
+      label: MONTHS[Number(ym.slice(5, 7)) - 1] || ym,
+      count
+    }));
+
+  const maxMonth = Math.max(1, ...sorted.map((m) => m.count));
+  const peak = sorted.reduce((best, m) => (m.count > best.count ? m : best), sorted[0] || { label: '-', count: 0 });
+
+  const maxBlocks = 10;
+  const bw = 28;
+  const bh = 11;
+  const vStep = 14;
+  const baseY = 248;
+  const colStep = 47;
+  const startX = 41;
+
+  const colsSvg = [];
+  const delayRules = [];
+
+  sorted.forEach((m, idx) => {
+    const x = startX + idx * colStep;
+    const cx = x + bw / 2;
+    const isPeak = m.count === peak.count && m.count > 0;
+    const blocks =
+      m.count <= 0 ? 0 : Math.max(1, Math.min(maxBlocks, Math.round((m.count / maxMonth) * maxBlocks)));
+
+    colsSvg.push(
+      `<rect x="${x}" y="${baseY + 2}" width="${bw}" height="3" rx="1.5" fill="${theme.border}"/>`
+    );
+
+    for (let lv = 0; lv < blocks; lv++) {
+      const y = baseY - (lv + 1) * vStep;
+      const shadeIdx = isPeak
+        ? Math.min(4, 2 + Math.floor((lv / Math.max(1, maxBlocks - 1)) * 2.5))
+        : Math.min(3, 1 + Math.floor((lv / Math.max(1, maxBlocks - 1)) * 2.5));
+      const cls = `mm_${idx}_${lv}`;
+      delayRules.push(`.${cls}{animation-delay:${(idx * 0.08 + lv * 0.06).toFixed(2)}s;}`);
+      colsSvg.push(
+        `<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="2.8" fill="${theme.squares[shadeIdx]}" class="mmb ${cls}"/>`
+      );
+    }
+
+    if (m.count > 0) {
+      const numY = baseY - blocks * vStep - 8;
+      colsSvg.push(
+        `<text x="${cx}" y="${numY}" text-anchor="middle" class="mono ${isPeak ? 'bold' : ''} mmnum" font-size="${isPeak ? '11.5' : '10'}" fill="${isPeak ? theme.accentPeak : theme.secondary}">${m.count}</text>`
+      );
+    }
+
+    colsSvg.push(
+      `<text x="${cx}" y="${baseY + 22}" text-anchor="middle" class="mono ${isPeak ? 'bold' : ''}" font-size="11" fill="${isPeak ? theme.text : theme.secondary}">${m.label}</text>`
+    );
+  });
+
+  const css = `
+    .mmb {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: mmRise ${duration}s cubic-bezier(.22,1,.36,1) infinite both;
+    }
+    .mmnum { animation: mmNum ${duration}s ease-out infinite both; animation-delay: 1.1s; }
+    ${delayRules.join('')}
+    @keyframes mmRise {
+      0%, 1% { opacity: 0; transform: translateY(10px) scale(0.5); }
+      7%, 85% { opacity: 1; transform: translateY(0) scale(1); }
+      92%, 100% { opacity: 0; transform: translateY(6px) scale(0.5); }
+    }
+    @keyframes mmNum {
+      0%, 2% { opacity: 0; }
+      9%, 85% { opacity: 1; }
+      92%, 100% { opacity: 0; }
+    }
+  `;
+
+  const body = [
+    cardFrame(W, H, theme),
+    `<rect x="30" y="28" width="10" height="10" rx="2" fill="${theme.accent}"/>`,
+    `<text x="48" y="37.5" class="mono bold" font-size="14" fill="${theme.text}">MONTHLY MOMENTUM</text>`,
+    data.isSample
+      ? sampleBadgeSvg(W - 28, 22, theme)
+      : `<text x="${W - 30}" y="37.5" text-anchor="end" class="mono" font-size="11.5" fill="${theme.secondary}">Peak: ${peak.label} (${formatNumber(peak.count)})</text>`,
+    `<line x1="30" y1="56" x2="${W - 30}" y2="56" stroke="${theme.border}" stroke-width="1"/>`,
+    colsSvg.join('\n')
+  ].join('\n');
+
+  return wrapSvg({
+    width: W,
+    height: H,
+    title: `Monthly Momentum - Peak ${peak.label} with ${peak.count} contributions`,
+    css,
+    body
+  });
+}
+
+// ============================================================================
+// CARD 7C: MANIFESTO / QUOTE BANNER (Full width: 1280 x 148)
+// ============================================================================
+async function renderQuoteCard(config, theme) {
+  const W = 1280;
+  const H = 148;
+  const duration = 12;
+  const quote = config.quote || {
+    prompt: `${config.username}@research:~$ cat motto.txt`,
+    text: '"Every system has a way in, every puzzle has a solution."',
+    status: 'OPEN TO COLLAB'
+  };
+
+  const tickerCount = 44;
+  const topStrip = [];
+  const botStrip = [];
+  const delayRules = [];
+  const seed = hashSeed(quote.text);
+
+  for (let i = 0; i < tickerCount; i++) {
+    const x = 36 + i * 28;
+    const lvlTop = ((seed + i * 19) >>> 0) % 5;
+    const lvlBot = ((seed + (tickerCount - i) * 23) >>> 0) % 5;
+    const bTop = i % 15;
+    const bBot = (tickerCount - 1 - i) % 15;
+    topStrip.push(
+      `<rect x="${x}" y="18" width="16" height="5" rx="1.8" fill="${theme.squares[lvlTop]}" class="qtk qt${bTop}"/>`
+    );
+    botStrip.push(
+      `<rect x="${x}" y="${H - 23}" width="16" height="5" rx="1.8" fill="${theme.squares[lvlBot]}" class="qtk qt${bBot}"/>`
+    );
+  }
+  for (let b = 0; b < 15; b++) {
+    delayRules.push(`.qt${b}{animation-delay:${(b * 0.065).toFixed(3)}s;}`);
+  }
+
+  const cleanQuote = truncateText(quote.text, 66);
+  const cursorX = Math.min(W - 250, 40 + cleanQuote.length * 11.15 + 6);
+
+  const css = `
+    .qtk { transform-box: fill-box; transform-origin: center; animation: qtPop ${duration}s ease-out infinite both; }
+    ${delayRules.join('')}
+    @keyframes qtPop {
+      0%, 1% { opacity: 0; transform: scaleX(0.2); }
+      7%, 85% { opacity: 1; transform: scaleX(1); }
+      92%, 100% { opacity: 0; transform: scaleX(0.2); }
+    }
+    .qline { animation: qIn ${duration}s ease-out infinite both; }
+    .ql1 { animation-delay: 0.25s; }
+    .ql2 { animation-delay: 0.55s; }
+    @keyframes qIn {
+      0%, 2% { opacity: 0; transform: translateX(-10px); }
+      10%, 86% { opacity: 1; transform: translateX(0); }
+      92%, 100% { opacity: 0; transform: translateX(4px); }
+    }
+    .qcursor { animation: qBlink 1.1s steps(2, start) infinite; }
+    @keyframes qBlink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0.15; }
+    }
+  `;
+
+  const statusText = quote.status || 'OPEN TO COLLAB';
+  const badgeW = Math.max(150, statusText.length * 8 + 40);
+  const badgeX = W - 36 - badgeW;
+
+  const body = [
+    cardFrame(W, H, theme),
+    topStrip.join(''),
+    botStrip.join(''),
+    `<g class="qline ql1">`,
+    `<rect x="40" y="47" width="8" height="8" rx="1.8" fill="${theme.accent}"/>`,
+    `<text x="56" y="55" class="mono" font-size="12.5" fill="${theme.secondary}">${esc(quote.prompt)}</text>`,
+    `</g>`,
+    `<g class="qline ql2">`,
+    `<text x="40" y="96" class="mono bold" font-size="19" fill="${theme.text}">${esc(cleanQuote)}</text>`,
+    `<rect x="${cursorX.toFixed(1)}" y="78" width="10" height="20" rx="2" fill="${theme.accentPeak}" class="qcursor"/>`,
+    `</g>`,
+    `<g class="qline ql2">`,
+    `<rect x="${badgeX}" y="60" width="${badgeW}" height="34" rx="8" fill="${theme.badgeBg}" stroke="${theme.accent}" stroke-width="1"/>`,
+    `<rect x="${badgeX + 14}" y="72.5" width="9" height="9" rx="2" fill="${theme.accentPeak}" class="qcursor"/>`,
+    `<text x="${badgeX + 32}" y="81.5" class="mono bold" font-size="12" fill="${theme.text}">${esc(statusText)}</text>`,
+    `</g>`
+  ].join('\n');
+
+  return wrapSvg({
+    width: W,
+    height: H,
+    title: `${quote.text} - ${statusText}`,
     css,
     body
   });
@@ -1418,6 +1888,10 @@ function buildReadme(config) {
     `</p>`,
     ``,
     `<p align="center">`,
+    pictureTag('focus', `Focus areas and engineering domains for ${config.headerName}`, '100%'),
+    `</p>`,
+    ``,
+    `<p align="center">`,
     pictureTag('stack', `Tech stack: ${(config.stack || []).map((t) => t.name).join(', ')}`, '100%'),
     `</p>`,
     ``,
@@ -1431,6 +1905,11 @@ function buildReadme(config) {
     `</p>`,
     ``,
     `<p align="center">`,
+    pictureTag('rhythm', `Weekly coding rhythm for @${config.username}`, '49%'),
+    pictureTag('momentum', `Monthly contribution momentum for @${config.username}`, '49%'),
+    `</p>`,
+    ``,
+    `<p align="center">`,
     pictureTag('projects-header', 'Selected projects heading', '100%'),
     `</p>`,
     ``,
@@ -1440,6 +1919,10 @@ function buildReadme(config) {
     ``,
     `<p align="center">`,
     projectPair2,
+    `</p>`,
+    ``,
+    `<p align="center">`,
+    pictureTag('quote', `Manifesto quote by ${config.headerName}`, '100%'),
     `</p>`,
     ``,
     `<p align="center">`,
@@ -1482,11 +1965,15 @@ async function main() {
     const cards = [
       ['header', await renderHeaderCard(config, portrait, theme)],
       ['about', await renderAboutCard(config, theme)],
+      ['focus', await renderFocusCard(config, theme)],
       ['stack', await renderStackCard(config, theme)],
       ['stats', await renderStatsCard(data, theme)],
       ['languages', await renderLanguagesCard(data, theme)],
       ['streak', await renderStreakCard(data, theme)],
+      ['rhythm', await renderRhythmCard(data, theme)],
+      ['momentum', await renderMomentumCard(data, theme)],
       ['projects-header', await renderProjectsHeaderCard(config, theme)],
+      ['quote', await renderQuoteCard(config, theme)],
       ['footer', await renderFooterCard(theme)]
     ];
 
