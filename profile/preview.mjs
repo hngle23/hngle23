@@ -31,6 +31,7 @@ function buildReadmeStackHtml(config, mode) {
       <div class="gh-body">
         <div class="row">${img('header', `${config.headerName} header`, '100%')}</div>
         <div class="row">${img('anime-banner', 'Kaiser Impact Anime Banner', '100%')}</div>
+        <div class="row">${img('anime-universe', 'Anime Universe Hall of Fame', '100%')}</div>
         <div class="row">${img('about', 'About git log', '100%')}</div>
         <div class="row">${img('focus', 'Focus and domains', '100%')}</div>
         <div class="row">${img('stack', 'Tech stack', '100%')}</div>

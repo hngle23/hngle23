@@ -93,7 +93,17 @@
     "scene": {
       "label": "LATE NIGHT CODING // 02:34 AM",
       "track": "NOW PLAYING: Lo-Fi Synth & Binary Dreams"
-    }
+    },
+    "universe": [
+      { "name": "BLUE LOCK", "sub": "Egoist · Metavision", "sprite": "bluelock" },
+      { "name": "NARUTO", "sub": "Konoha · Shinobi Way", "sprite": "naruto" },
+      { "name": "DRAGON BALL", "sub": "4-Star · Super Saiyan", "sprite": "dragonball" },
+      { "name": "HAIKYUU!!", "sub": "Karasuno · Fly High", "sprite": "haikyuu" },
+      { "name": "CONAN", "sub": "One Truth Prevails", "sprite": "conan" },
+      { "name": "DORAEMON", "sub": "22nd Century Gadget", "sprite": "doraemon" },
+      { "name": "ONE PIECE", "sub": "Straw Hat · Grand Line", "sprite": "onepiece" },
+      { "name": "JUJUTSU KAISEN", "sub": "Six Eyes · Infinity", "sprite": "jjk" }
+    ]
   },
   "stack": [
     { "name": "Python", "icon": "python" },

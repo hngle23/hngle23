@@ -18,6 +18,14 @@
 
 <p align="center">
 <picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/anime-universe-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="./profile/cards/anime-universe-light.svg">
+  <img alt="Anime Universe Pixel Hall of Fame - Blue Lock, Naruto, Dragon Ball, Haikyuu, Conan, Doraemon, One Piece, Jujutsu Kaisen" src="./profile/cards/anime-universe-light.svg" width="100%">
+</picture>
+</p>
+
+<p align="center">
+<picture>
   <source media="(prefers-color-scheme: dark)" srcset="./profile/cards/about-dark.svg">
   <source media="(prefers-color-scheme: light)" srcset="./profile/cards/about-light.svg">
   <img alt="About HNGLE as a git log graph" src="./profile/cards/about-light.svg" width="100%">
