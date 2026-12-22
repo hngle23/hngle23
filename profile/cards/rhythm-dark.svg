@@ -67,6 +67,7 @@
 <rect x="182" y="111" width="14" height="14" rx="3" fill="#122234" opacity="0.5"/>
 <rect x="182" y="111" width="14" height="14" rx="3" fill="#0C3C6E" class="rhsq rh5"/>
 <rect x="200" y="111" width="14" height="14" rx="3" fill="#122234" opacity="0.5"/>
+<rect x="200" y="111" width="14" height="14" rx="3" fill="#0C3C6E" class="rhsq rh6"/>
 <rect x="218" y="111" width="14" height="14" rx="3" fill="#122234" opacity="0.5"/>
 <rect x="236" y="111" width="14" height="14" rx="3" fill="#122234" opacity="0.5"/>
 <rect x="254" y="111" width="14" height="14" rx="3" fill="#122234" opacity="0.5"/>
@@ -80,7 +81,7 @@
 <rect x="398" y="111" width="14" height="14" rx="3" fill="#122234" opacity="0.5"/>
 <rect x="416" y="111" width="14" height="14" rx="3" fill="#122234" opacity="0.5"/>
 <rect x="434" y="111" width="14" height="14" rx="3" fill="#122234" opacity="0.5"/>
-<text x="596" y="122.5" text-anchor="end" class="mono " font-size="12" fill="#8AA8C4">12 (11%)</text>
+<text x="596" y="122.5" text-anchor="end" class="mono " font-size="12" fill="#8AA8C4">13 (12%)</text>
 <text x="36" y="151.5" class="mono " font-size="12.5" fill="#8AA8C4">Wed</text>
 <rect x="92" y="140" width="14" height="14" rx="3" fill="#122234" opacity="0.5"/>
 <rect x="92" y="140" width="14" height="14" rx="3" fill="#0C3C6E" class="rhsq rh3"/>
@@ -133,7 +134,7 @@
 <rect x="398" y="169" width="14" height="14" rx="3" fill="#122234" opacity="0.5"/>
 <rect x="416" y="169" width="14" height="14" rx="3" fill="#122234" opacity="0.5"/>
 <rect x="434" y="169" width="14" height="14" rx="3" fill="#122234" opacity="0.5"/>
-<text x="596" y="180.5" text-anchor="end" class="mono " font-size="12" fill="#8AA8C4">9 (9%)</text>
+<text x="596" y="180.5" text-anchor="end" class="mono " font-size="12" fill="#8AA8C4">9 (8%)</text>
 <text x="36" y="209.5" class="mono " font-size="12.5" fill="#8AA8C4">Fri</text>
 <rect x="92" y="198" width="14" height="14" rx="3" fill="#122234" opacity="0.5"/>
 <rect x="92" y="198" width="14" height="14" rx="3" fill="#0C3C6E" class="rhsq rh6"/>
